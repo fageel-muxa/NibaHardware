@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Niba Hardware</title>
 <meta name="description" content="NIBA Hardware: shower sets, faucets, mirrors, toilets, wall panels and fittings. Showroom on Nirolhu Magu, Malé, with delivery to every island.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a5b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +33,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .mq div{display:inline-block;padding:7px 0;animation:mq 45s linear infinite}
 .mq span{margin-right:48px}.mq b{color:var(--gold)}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--card) 93%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:var(--utilH,32px);z-index:30;background:color-mix(in srgb,var(--card) 93%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:10px;height:64px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
 .logo .w{font-family:Montserrat;font-weight:900;font-size:21px;line-height:.9;color:light-dark(#0d2f6e,#fff)}
@@ -504,7 +509,8 @@ table.t img{width:36px;height:36px}
 body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.005em}
 h1,h2,h3,.ft{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em}
 /* utility bar */
-.util{background:#0b2a5b;color:#cfdcf3;font-size:11.5px}
+.util{background:#0b2a5b;color:#cfdcf3;font-size:11.5px;position:sticky;top:0;z-index:31}
+html{scroll-padding-top:156px}@media(max-width:940px){html{scroll-padding-top:196px}}
 .util .wrap{display:flex;align-items:center;gap:16px;height:32px}
 .util .mq{background:none;flex:1;color:inherit;font-size:11.5px}
 .util .mq div{padding:0;animation-duration:60s}
@@ -634,8 +640,8 @@ footer #fContact b{color:#fff!important}
 @media(max-width:760px){.ad{max-width:calc(var(--mw)*1px);aspect-ratio:var(--mw)/var(--mh)}.ad.nomob,.adw:has(.ad.nomob){display:none}}
 .shopL{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .shopAd{display:none}
-@media(min-width:1100px){.shopL{grid-template-columns:minmax(0,1fr) 300px}.shopAd{display:block;position:sticky;top:128px}}
-.adrail{display:none;position:fixed;top:128px;width:160px;z-index:5}
+@media(min-width:1100px){.shopL{grid-template-columns:minmax(0,1fr) 300px}.shopAd{display:block;position:sticky;top:156px}}
+.adrail{display:none;position:fixed;top:156px;width:160px;z-index:5}
 .adrail.l{left:calc(50% - 620px - 176px)}.adrail.r{right:calc(50% - 620px - 176px)}
 @media(min-width:1600px){.adrail{display:block}}
 body.adm .adrail{display:none}
@@ -782,7 +788,18 @@ const SLOTS=[
  {id:'railL',name:'Left side rail (vertical)',d:[160,600],m:null,dn:'Wide skyscraper',mn:'Large screens only'},
  {id:'railR',name:'Right side rail (vertical)',d:[160,600],m:null,dn:'Wide skyscraper',mn:'Large screens only'},
  {id:'foot',name:'Above footer',d:[728,90],m:[320,50],dn:'Leaderboard',mn:'Mobile banner'}];
-let ADS={};
+/* Sample ads built into the store. An ad saved in Admin replaces the sample in its space;
+   removing one saves an empty space, so the sample doesn't come back. */
+const SAMPLE_ADS={
+ top:{img:'img/ad_ooredoo_728x90.svg',imgM:'img/ad_ooredoo_320x50.svg',link:'https://www.ooredoo.mv',alt:'Ooredoo: get your new home connected'},
+ mid:{img:'img/ad_dhiraagu_970x250.svg',imgM:'img/ad_dhiraagu_300x250.svg',link:'https://www.dhiraagu.com.mv',alt:'Dhiraagu: internet and TV for your new home'},
+ feed:{img:'img/ad_islandgo_728x90.svg',imgM:'img/ad_islandgo_320x100.svg',link:'https://islandgomv.netlify.app',alt:'IslandGo: book your ferry or speedboat online'},
+ side:{img:'img/ad_gedhoru_300x600.svg',link:'https://gedhoru.netlify.app',alt:'Gedhoru: find your next home in the Maldives'},
+ railL:{img:'img/ad_bageechaa_160x600.svg',alt:'Bageechaa Thari: bring your new home to life'},
+ railR:{img:'img/ad_ooredoo_160x600.svg',link:'https://www.ooredoo.mv',alt:'Ooredoo: get your new home connected'},
+ foot:{img:'img/ad_bageechaa_728x90.svg',imgM:'img/ad_bageechaa_320x50.svg',alt:'Bageechaa Thari: bring your new home to life'}};
+for(const k in SAMPLE_ADS)Object.assign(SAMPLE_ADS[k],{slot:k,active:true,sample:true});
+let ADS={...SAMPLE_ADS};
 const safeLink=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||''))?String(u):'';
 function adHTML(sl,ad,preview){
  const m=sl.m||sl.d,st='--dw:'+sl.d[0]+';--dh:'+sl.d[1]+';--mw:'+m[0]+';--mh:'+m[1];
@@ -1130,12 +1147,12 @@ function editCat(id){
 function aAds(p){
  p.innerHTML='<p class="small" style="margin:0 0 12px">Standard web ad sizes (IAB). Upload an image in the exact size for the best look. Each space shows “Advertise here” until you add an ad.</p><div class="adcards">'+SLOTS.map(sl=>{const ad=ADS[sl.id],live=ad&&ad.img&&ad.active!==false;
   return '<div class="adcard"><h3>'+esc(sl.name)+'<span class="pill '+(live?'del':ad&&ad.img?'new':'')+'">'+(live?'Live':ad&&ad.img?'Paused':'Empty')+'</span></h3>'+
-  '<div class="sz"><b style="color:var(--ink)">'+sl.dn+' '+sl.d[0]+' × '+sl.d[1]+'</b> · '+(sl.m?sl.mn+' '+sl.m[0]+' × '+sl.m[1]:sl.mn)+(ad&&ad.link?'<br>Opens '+esc(ad.link):'')+'</div>'+
+  '<div class="sz"><b style="color:var(--ink)">'+sl.dn+' '+sl.d[0]+' × '+sl.d[1]+'</b> · '+(sl.m?sl.mn+' '+sl.m[0]+' × '+sl.m[1]:sl.mn)+(ad&&ad.link?'<br>Opens '+esc(ad.link):'')+(ad&&ad.img&&ad.sample?'<br>Sample ad built into the store. Edit or remove it any time.':'')+'</div>'+
   '<div class="pv">'+adHTML(sl,ad,true)+'</div>'+
   '<div class="row"><button class="btn b sm" data-ae="'+sl.id+'">'+(ad&&ad.img?'Edit ad':'Add ad')+'</button>'+(ad&&ad.img?'<button class="btn o sm" data-at="'+sl.id+'">'+(live?'Pause':'Turn on')+'</button><button class="btn o sm" data-ar="'+sl.id+'" style="color:var(--bad)">Remove</button>':'')+'</div></div>'}).join('')+'</div>';
  p.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>editAd(b.dataset.ae));
  p.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const ad=ADS[b.dataset.at];write(db&&db.doc('ads/'+b.dataset.at).set({...ad,active:ad.active===false}),ad.active===false?'Ad is live':'Ad paused')});
- p.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>confirmDel('the ad in '+SLOTS.find(s=>s.id===b.dataset.ar).name,()=>write(db&&db.doc('ads/'+b.dataset.ar).delete(),'Ad removed')));
+ p.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>confirmDel('the ad in '+SLOTS.find(s=>s.id===b.dataset.ar).name,()=>write(db&&db.doc('ads/'+b.dataset.ar).set({slot:b.dataset.ar,img:'',active:false,updated:new Date().toISOString()}),'Ad removed')));
 }
 async function uploadBlob(blob){const r=await assets.upload(blob);return r.url}
 function b64Blob(d){const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:d.slice(5,d.indexOf(';'))})}
@@ -1173,11 +1190,11 @@ function editAd(id){
  $('#am').classList.add('on');$('#amX').onclick=$('#adc').onclick=()=>$('#am').classList.remove('on');
  const pv=()=>{const dsl={...sl,m:null};$('#adPv').innerHTML=adHTML(dsl,{img:st.img},true);if(sl.m){const msl={...sl,d:sl.m,m:null};$('#adPvM').innerHTML=adHTML(msl,{img:st.imgM||st.img},true)}
   document.querySelectorAll('#adPv .ad,#adPvM .ad').forEach(a=>{a.style.maxWidth='100%';a.style.maxHeight='220px';if(a.classList.contains('v'))a.style.width='auto',a.style.height='220px'})};pv();
- const up=async(f,key)=>{if(!f)return;if(!assets){$('#ade').textContent='Image upload needs edit access to this page.';return}$('#ade').textContent='Uploading…';
+ const up=async(f,key)=>{if(!f)return;if(!assets){$('#ade').textContent='Image upload needs the admin to be signed in.';return}$('#ade').textContent='Uploading…';
   try{const blob=(f.size>1.5e6&&!/gif/.test(f.type))?b64Blob(await shrink(f,2000,.85)):f;st[key]=await uploadBlob(blob);$('#ade').textContent='';pv()}catch(e){$('#ade').textContent='Upload failed: '+(e&&e.message||'try again')}};
  $('#adFile').onchange=e=>up(e.target.files[0],'img');
  const fm=$('#adFileM');if(fm)fm.onchange=e=>up(e.target.files[0],'imgM');
- const mk=async(key,w,h)=>{if(!assets){$('#ade').textContent='Saving images needs edit access to this page.';return}$('#ade').textContent='Making ad…';try{st[key]=await uploadBlob(b64Blob(await houseAd(w,h)));$('#ade').textContent='';pv()}catch(e){$('#ade').textContent='Could not make the ad: '+(e&&e.message||'try again')}};
+ const mk=async(key,w,h)=>{if(!assets){$('#ade').textContent='Saving images needs the admin to be signed in.';return}$('#ade').textContent='Making ad…';try{st[key]=await uploadBlob(b64Blob(await houseAd(w,h)));$('#ade').textContent='';pv()}catch(e){$('#ade').textContent='Could not make the ad: '+(e&&e.message||'try again')}};
  $('#adHouse').onclick=()=>mk('img',sl.d[0],sl.d[1]);
  const hm=$('#adHouseM');if(hm)hm.onclick=()=>mk('imgM',sl.m[0],sl.m[1]);
  $('#adf').onsubmit=async e=>{e.preventDefault();const link=val('ad_link');
@@ -1255,7 +1272,7 @@ async function connect(){
  db.collection('categories').onSnapshot(s=>{live=true;CATS=rows(s);drawStore();if(document.body.classList.contains('adm'))drawAdmin()});
  db.collection('products').onSnapshot(s=>{live=true;PRODS=rows(s);drawStore();if(document.body.classList.contains('adm'))drawAdmin()});
  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='shop');if(d){SET={...DEF_SET,...d.data()};drawInfo();if($('#co').classList.contains('on')&&C.step===2)drawCo()}});
- db.collection('ads').onSnapshot(s=>{ADS=Object.fromEntries(rows(s).map(a=>[a.id,a]));drawAds();if(document.body.classList.contains('adm')&&A.tab==='ads'&&!$('#am').classList.contains('on'))drawAdmin()});
+ db.collection('ads').onSnapshot(s=>{ADS={...SAMPLE_ADS,...Object.fromEntries(rows(s).map(a=>[a.id,a]))};drawAds();if(document.body.classList.contains('adm')&&A.tab==='ads'&&!$('#am').classList.contains('on'))drawAdmin()});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')RELOADS.forEach(f=>f())});
  let first=true;
  sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{
