@@ -3,6 +3,6 @@
 // in supabase/setup.sql decide what visitors and the admin can do.
 // Never put the service_role / secret key here.
 window.NIBA_SUPABASE = {
-  url: '',   // e.g. https://abcdefghijklmnop.supabase.co
-  key: ''    // Project Settings → API Keys → publishable key (sb_publishable_…) or anon key
+  url: 'https://fzagyxlyuuirdnownqtc.supabase.co',
+  key: 'sb_publishable_v1C3xEPQN4r1REBgwiA-HA_1jR45b9j'
 };

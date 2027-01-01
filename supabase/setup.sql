@@ -57,6 +57,14 @@ end $$;
 drop policy if exists "admin all" on public.orders;
 create policy "admin all" on public.orders for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+-- Newer Supabase projects don't expose new tables to the website until they're granted.
+-- The policies above still decide which rows each visitor may read or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.products, public.ads, public.settings to anon, authenticated;
+grant insert, update, delete on public.categories, public.products, public.ads, public.settings to authenticated;
+grant select, update, delete on public.orders to authenticated;
+revoke all on public.admins from anon, authenticated;
+
 -- ---------- place an order (customers) ----------
 -- Prices, names, the delivery fee and the total are worked out here from the database,
 -- so they can't be changed in the browser. Stock goes down and popularity goes up.
@@ -148,16 +156,27 @@ grant execute on function public.my_orders(text) to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 
 -- ---------- photo storage ----------
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('images', 'images', true, 5242880, array['image/jpeg','image/png','image/webp'])
-on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+-- If this project doesn't allow these steps from the SQL Editor, they are skipped with a
+-- notice and the rest of the setup still goes in. Photo upload then needs the bucket and
+-- policies made in Supabase → Storage instead.
+do $$
+begin
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('images', 'images', true, 5242880, array['image/jpeg','image/png','image/webp'])
+  on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+exception when others then raise notice 'Photo bucket skipped: %', sqlerrm;
+end $$;
 
-drop policy if exists "niba admin upload" on storage.objects;
-drop policy if exists "niba admin change" on storage.objects;
-drop policy if exists "niba admin delete" on storage.objects;
-create policy "niba admin upload" on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_admin());
-create policy "niba admin change" on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_admin());
-create policy "niba admin delete" on storage.objects for delete to authenticated using (bucket_id = 'images' and public.is_admin());
+do $$
+begin
+  drop policy if exists "niba admin upload" on storage.objects;
+  drop policy if exists "niba admin change" on storage.objects;
+  drop policy if exists "niba admin delete" on storage.objects;
+  create policy "niba admin upload" on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_admin());
+  create policy "niba admin change" on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_admin());
+  create policy "niba admin delete" on storage.objects for delete to authenticated using (bucket_id = 'images' and public.is_admin());
+exception when others then raise notice 'Photo upload rules skipped: %', sqlerrm;
+end $$;
 
 -- ---------- live updates ----------
 do $$
@@ -168,6 +187,7 @@ begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     end if;
   end loop;
+exception when others then raise notice 'Live updates skipped: %', sqlerrm;
 end $$;
 
 -- ---------- admin ----------
