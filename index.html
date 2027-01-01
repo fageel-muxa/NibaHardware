@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Niba Hardware</title>
-<meta name="claude:search" content="Clean, professional e-commerce store for NIBA Hardware, a hardware and sanitary showroom on Nirolhu Magu in Malé. Shoppers browse shower sets, faucets, mirrors, toilets, wall panels and fittings with real showroom photos, switch grid and list view, and check out with bank transfer and slip upload, card or cash on delivery to any island. Standard-size ad spaces run across the pages, with horizontal leaderboards and billboards and vertical skyscrapers. An admin area has a sales dashboard with statistics, order management and add, edit and delete for products, categories and shop settings.">
+<meta name="description" content="NIBA Hardware: shower sets, faucets, mirrors, toilets, wall panels and fittings. Showroom on Nirolhu Magu, Malé, with delivery to every island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -387,7 +387,7 @@ h3.sub{font-size:14px;font-weight:700;margin:4px 0 10px}
    <label class="full">Password<input id="a_pass" type="password" autocomplete="current-password"></label>
    <div class="err full" id="ae"></div>
    <button class="btn b full">Sign in as admin</button>
-   <p class="small full" style="margin:0">Saving changes also needs edit access to this page, so only you and people you invite as editors can change products, orders and settings.</p>
+   <p class="small full" style="margin:0">Only accounts listed as admins in the shop database can change products, orders and settings.</p>
   </form>
  </div>
 </div></div></div>
@@ -651,6 +651,7 @@ body.adm .adrail{display:none}
 .adcard .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <section id="admin">
  <div class="ahd"><div class="wrap">
@@ -666,7 +667,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mvr=n=>'MVR '+(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=n=>(+n||0).toLocaleString('en-US');
-const safeImg=u=>{u=String(u||'');return /^(img\/[\w.-]+|\/_blob\/[\w.-]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(u)?u:'img/c_fitting.jpg'};
+const safeImg=u=>{u=String(u||'');return /^(img\/[\w.-]+|https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/images\/[\w.-]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(u)?u:'img/c_fitting.jpg'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ico=p=>'<svg class="i" viewBox="0 0 24 24">'+p+'</svg>';
@@ -698,7 +699,7 @@ const DEF_PRODS=[
 const DEF_SET={phone:'7554994',phone2:'9534994',email:'nibamv@gmail.com',facebook:'https://www.facebook.com/nibahardware',address:"Showroom, Nirolhu Magu, Malé",hours:'Sat–Thu, 9 am – 10 pm',bank:'BML Islamic',accName:'NIBA HARDWARE',accNo:'',maleFee:50,freeOver:1500,islandFee:150,
  marquee:"Build a better home with NIBA\nNew arrivals: thermostatic shower columns and pull-down kitchen faucets\nDelivery to every island by ferry and cargo boat\nPay by BML Islamic transfer, card or cash on delivery\nCall or WhatsApp 7554994 / 9534994"};
 
-let CATS=DEF_CATS.slice(),PRODS=DEF_PRODS.slice(),SET={...DEF_SET},ORDERS=[],live=false,db=null,assets=null;
+let CATS=DEF_CATS.slice(),PRODS=DEF_PRODS.slice(),SET={...DEF_SET},ORDERS=[],live=false,db=null,assets=null,sb=null;
 const catById=()=>Object.fromEntries(CATS.map(c=>[c.id,c]));
 const prodById=()=>Object.fromEntries(PRODS.map(p=>[p.id,p]));
 
@@ -874,11 +875,11 @@ function drawCo(){
    if(miss.length){$('#e1').textContent='Please add '+miss.join(', ')+'.';return}
    C.step=2;drawCo()};
  } else if(C.step===2){
-  const codOk=C.type==='pickup'||C.atoll==='Malé region';if(!codOk&&C.pay==='cod')C.pay='transfer';
+  const codOk=C.type==='pickup'||C.atoll==='Malé region';if((!codOk&&C.pay==='cod')||C.pay==='card')C.pay='transfer';
   const total=subtotal()+fee();
   box.innerHTML=hd('Checkout')+steps()+'<div class="mgrid"><form id="f2" novalidate><h3 class="sub">Payment method</h3><div class="opts">'+
   '<label class="opt"><input type="radio" name="pay" value="transfer" '+(C.pay==='transfer'?'checked':'')+'>'+ico('<path d="M3 10 12 4l9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/>')+'<span><b>Bank transfer</b><small>'+esc(SET.bank)+' — transfer, then upload your slip</small></span></label>'+
-  '<label class="opt"><input type="radio" name="pay" value="card" '+(C.pay==='card'?'checked':'')+'>'+ico('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>')+'<span><b>Debit / credit card</b><small>Visa, Mastercard</small></span></label>'+
+  '<label class="opt dis"><input type="radio" name="pay" value="card" disabled>'+ico('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>')+'<span><b>Debit / credit card</b><small>Coming soon</small></span></label>'+
   '<label class="opt'+(codOk?'':' dis')+'"><input type="radio" name="pay" value="cod" '+(C.pay==='cod'?'checked':'')+(codOk?'':' disabled')+'>'+ico('<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/>')+'<span><b>Cash on '+(C.type==='pickup'?'pick up':'delivery')+'</b><small>'+(codOk?'Pay when you receive the items':'Only for Malé region and pick up')+'</small></span></label></div>'+
   '<div class="pbox" id="pbox">'+payBox(total)+'</div><div class="err" id="e2"></div>'+
   '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px"><button type="button" class="btn o" id="back2">Back</button><button class="btn b" id="place">Place order · '+mvr(total)+'</button></div></form>'+summary()+'</div>';
@@ -892,8 +893,8 @@ function drawCo(){
     atoll:C.type==='deliver'?C.atoll:'',island:C.type==='deliver'?(C.island==='other'?C.other:C.island):'',place:C.type==='deliver'?C.place:'',boat:C.boat||'',date:C.date||'',slot:C.slot||'',note:C.note||'',
     pay:C.pay,slip:C.pay==='transfer'?C.slip:'',slipName:C.pay==='transfer'?C.slipName:'',items:L.map(({p,q})=>({id:p.id,name:p.name,price:p.price,q,cat:p.cat})),subtotal:subtotal(),fee:fee(),total};
    let saved=false;
-   if(db){try{await db.doc('orders/'+id).set(o);saved=true;
-     for(const {p,q} of L){try{await db.doc('products/'+p.id).update({stock:Math.max(0,(+p.stock||0)-q),pop:(+p.pop||0)+q})}catch(e){}}}catch(err){saved=false}}
+   if(sb){try{const r=await sb.rpc('place_order',{o});if(r.error)throw r.error;Object.assign(o,r.data);saved=true}
+     catch(err){const m=String(err&&err.message||'');if(/^(Please|Your cart|An item|Cash on|That payment|Choose|Some details)/.test(m)){$('#e2').textContent=m;$('#place').disabled=false;return}}}
    C.done={...o,saved};C.step=3;S.cart={};save();badge();drawCo();
   };
  } else {
@@ -929,11 +930,9 @@ function wirePay(){
 }
 
 /* ================= ACCOUNTS ================= */
-const ADMIN_EMAIL='fageel@gmail.com',ADMIN_HASH0='03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
-const adminHash=()=>{try{return localStorage.getItem('nibaAdmHash')||ADMIN_HASH0}catch(e){return ADMIN_HASH0}};
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* Admin sign-in uses Supabase Auth; the admin role is checked by the database (public.is_admin). */
 let USER=null,afterLogin=null;
-try{const u=JSON.parse(localStorage.getItem('nibaUser')||'null');if(u&&u.name&&Date.now()-(u.since||0)<30*864e5)USER=u}catch(e){}
+try{const u=JSON.parse(localStorage.getItem('nibaUser')||'null');if(u&&u.name&&u.role!=='admin'&&Date.now()-(u.since||0)<30*864e5)USER=u}catch(e){}
 const isAdmin=()=>!!(USER&&USER.role==='admin');
 function setUser(u){USER=u;try{u?localStorage.setItem('nibaUser',JSON.stringify(u)):localStorage.removeItem('nibaUser')}catch(e){}drawAcct()}
 function drawAcct(){
@@ -952,7 +951,7 @@ function openLogin(mode){
 function setLTab(m){$('#ltC').classList.toggle('on',m==='customer');$('#ltA').classList.toggle('on',m==='admin');$('#lgCust').hidden=m!=='customer';$('#lgAdm').hidden=m!=='admin'}
 $('#ltC').onclick=()=>setLTab('customer');$('#ltA').onclick=()=>setLTab('admin');
 $('#lgX').onclick=()=>{$('#lg').classList.remove('on');afterLogin=null};
-const ssoMsg={G:'Google sign-in needs the store on its own website with a Google sign-in app registered for NIBA. It can’t run inside this preview page, so please use your mobile number for now.',E:'eFaas sign-in needs NIBA to be registered with the National Centre for Information Technology (NCIT) and the store on its own website. It can’t run inside this preview page, so please use your mobile number for now.'};
+const ssoMsg={G:'Google sign-in needs the store on its own website with a Google sign-in app registered for NIBA. It isn’t set up yet, so please use your mobile number for now.',E:'eFaas sign-in needs NIBA to be registered with the National Centre for Information Technology (NCIT) and the store on its own website. It isn’t set up yet, so please use your mobile number for now.'};
 $('#ssoG').onclick=()=>{const n=$('#ssoNote');n.textContent=ssoMsg.G;n.hidden=false};
 $('#ssoE').onclick=()=>{const n=$('#ssoNote');n.textContent=ssoMsg.E;n.hidden=false};
 function loggedIn(){$('#lg').classList.remove('on');toast('Welcome, '+USER.name.split(' ')[0]);const f=afterLogin;afterLogin=null;if(f)f()}
@@ -961,15 +960,26 @@ $('#lgForm').onsubmit=e=>{e.preventDefault();const n=val('l_name'),p=val('l_phon
  if(!/^[0-9+ ]{7,}$/.test(p)){$('#le').textContent='Please enter a valid mobile number.';return}
  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#le').textContent='That email doesn’t look right.';return}
  setUser({id:'c'+p.replace(/\D/g,''),name:n,phone:p,email:em,role:'customer',since:Date.now()});C.name=n;C.phone=p;$('#lgForm').reset();loggedIn()};
-$('#lgAdm').onsubmit=async e=>{e.preventDefault();const em=val('a_email').toLowerCase(),pw=$('#a_pass').value;
- if(em!==ADMIN_EMAIL||await sha(pw)!==adminHash()){$('#ae').textContent='Wrong email or password.';$('#a_pass').value='';return}
- setUser({id:'admin',name:'NIBA Admin',email:em,role:'admin',since:Date.now()});$('#lgAdm').reset();$('#lg').classList.remove('on');toast('Signed in as admin');location.hash='admin';route()};
-function signOut(){setUser(null);$('#acctMenu').hidden=true;C.name='';C.phone='';if(location.hash==='#admin')location.hash='top';toast('Signed out')}
+$('#lgAdm').onsubmit=async e=>{e.preventDefault();const em=val('a_email').toLowerCase(),pw=$('#a_pass').value,btn=$('#lgAdm button');
+ if(!sb){$('#ae').textContent='The shop database isn’t connected yet.';return}
+ if(!em||!pw){$('#ae').textContent='Please enter your email and password.';return}
+ btn.disabled=true;$('#ae').textContent='';
+ try{
+  const r=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(r.error){$('#ae').textContent=/confirm/i.test(r.error.message)?'Please confirm this email first.':'Wrong email or password.';$('#a_pass').value='';return}
+  if(!await adminOk()){await sb.auth.signOut();$('#ae').textContent='This account isn’t an admin.';$('#a_pass').value='';return}
+  becomeAdmin(r.data.user.email);$('#lgAdm').reset();$('#lg').classList.remove('on');toast('Signed in as admin');location.hash='admin';route();
+ }catch(x){$('#ae').textContent='Couldn’t sign in. Check your connection and try again.'}
+ finally{btn.disabled=false}};
+async function adminOk(){try{const a=await sb.rpc('is_admin');return a.data===true}catch(e){return false}}
+function becomeAdmin(email){if(!isAdmin())setUser({id:'admin',name:'NIBA Admin',email,role:'admin',since:Date.now()});watchOrders(true)}
+function signOut(){if(sb&&isAdmin())sb.auth.signOut().catch(()=>{});watchOrders(false);setUser(null);$('#acctMenu').hidden=true;C.name='';C.phone='';if(location.hash==='#admin')location.hash='top';toast('Signed out')}
 $('#acctBtn').onclick=e=>{e.stopPropagation();if(!USER){openLogin('customer');return}const m=$('#acctMenu');m.hidden=!m.hidden};
 document.addEventListener('click',e=>{if(!e.target.closest('.acw'))$('#acctMenu').hidden=true});
 $('#acctMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');$('#acctMenu').hidden=true;if(!b)return;if(b.dataset.m==='out')signOut();else myOrders()});
-function myOrders(){
- const mine=ORDERS.filter(o=>USER&&(o.cust===USER.id||(o.phone&&String(o.phone).replace(/\D/g,'')===String(USER.phone).replace(/\D/g,'')))).sort((a,b)=>String(b.created).localeCompare(a.created));
+async function myOrders(){
+ let mine=[];
+ if(sb&&USER&&USER.phone){try{const r=await sb.rpc('my_orders',{p_phone:String(USER.phone)});if(!r.error&&Array.isArray(r.data))mine=r.data.map(o=>({...o,items:[{q:+o.items||0}]}))}catch(e){}}
  $('#amBox').innerHTML=hd('My orders','amX')+'<div style="padding:18px">'+(mine.length?mine.map(o=>'<div class="sum" style="margin-bottom:10px"><div class="sl"><b style="color:var(--ink)">'+esc(o.no)+'</b><span class="pill '+(ST[o.status]?.[1]||'')+'">'+esc(ST[o.status]?.[0]||o.status)+'</span></div><div class="sl"><span>'+esc(new Date(o.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))+'</span><span>'+(o.items||[]).reduce((s,i)=>s+i.q,0)+' items</span></div><div class="tot b"><span>Total</span><span>'+mvr(o.total)+'</span></div></div>').join(''):'<div class="empty">No orders yet.</div>')+'</div>';
  $('#am').classList.add('on');$('#amX').onclick=()=>$('#am').classList.remove('on');
 }
@@ -1063,14 +1073,14 @@ function aProducts(p){
  p.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const x=prodById()[b.dataset.pd];confirmDel(x?x.name:'this product',()=>write(db&&db.doc('products/'+b.dataset.pd).delete(),'Product deleted'))});
 }
 const BUILTIN=['p_shower_black','p_shower_chrome','p_column_black','c_column','p_faucet_white','p_faucet_steel','p_basin_mixer','p_mirror_black','p_mirror_oval','p_vanity','p_toilet','p_hand_shower','p_panel_damask','p_panel_grey','p_head_square','p_head_round','p_hose','p_steel_fit','p_pvc_fit','c_mirror','c_shower','c_faucet','c_toilet','c_tiles','c_bath','c_fitting','c_showacc'].map(k=>'img/'+k+'.jpg');
-function imgPicker(cur){return '<div class="full"><span class="small">Photo</span><div class="prev" style="margin:6px 0"><img id="ePrev" src="'+safeImg(cur)+'" alt=""><div><label class="btn o sm" style="cursor:pointer">Upload photo<input type="file" id="eFile" accept="image/*" hidden></label><div class="small" id="eUp" style="margin-top:4px">'+(assets?'Or pick a showroom photo below':'Uploading needs edit access. Pick a showroom photo below.')+'</div></div></div><div class="imgpick" id="ePick">'+BUILTIN.map(u=>'<button type="button" data-img="'+u+'" class="'+(u===cur?'on':'')+'"><img src="'+u+'" alt="" loading="lazy"></button>').join('')+'</div></div>'}
+function imgPicker(cur){return '<div class="full"><span class="small">Photo</span><div class="prev" style="margin:6px 0"><img id="ePrev" src="'+safeImg(cur)+'" alt=""><div><label class="btn o sm" style="cursor:pointer">Upload photo<input type="file" id="eFile" accept="image/*" hidden></label><div class="small" id="eUp" style="margin-top:4px">'+(assets?'Or pick a showroom photo below':'Photo upload needs the shop database. Pick a showroom photo below.')+'</div></div></div><div class="imgpick" id="ePick">'+BUILTIN.map(u=>'<button type="button" data-img="'+u+'" class="'+(u===cur?'on':'')+'"><img src="'+u+'" alt="" loading="lazy"></button>').join('')+'</div></div>'}
 function wireImg(st){
  $('#ePick').querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{st.img=b.dataset.img;$('#ePrev').src=st.img;$('#ePick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
  $('#eFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   if(!assets){$('#eUp').textContent='Photo upload isn’t available here. Pick a showroom photo.';return}
   $('#eUp').textContent='Uploading…';
   try{const d=await shrink(f,900,.8),bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-   const r=await assets.upload(new Blob([u],{type:'image/jpeg'}));st.img='/_blob/'+r.id;$('#ePrev').src=st.img;$('#eUp').textContent='Uploaded';$('#ePick').querySelectorAll('button').forEach(x=>x.classList.remove('on'))}
+   const r=await assets.upload(new Blob([u],{type:'image/jpeg'}));st.img=r.url;$('#ePrev').src=st.img;$('#eUp').textContent='Uploaded';$('#ePick').querySelectorAll('button').forEach(x=>x.classList.remove('on'))}
   catch(err){$('#eUp').textContent='Upload failed: '+(err&&err.message||'try again')}};
 }
 function editProd(id){
@@ -1127,7 +1137,7 @@ function aAds(p){
  p.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const ad=ADS[b.dataset.at];write(db&&db.doc('ads/'+b.dataset.at).set({...ad,active:ad.active===false}),ad.active===false?'Ad is live':'Ad paused')});
  p.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>confirmDel('the ad in '+SLOTS.find(s=>s.id===b.dataset.ar).name,()=>write(db&&db.doc('ads/'+b.dataset.ar).delete(),'Ad removed')));
 }
-async function uploadBlob(blob){const r=await assets.upload(blob);return '/_blob/'+r.id}
+async function uploadBlob(blob){const r=await assets.upload(blob);return r.url}
 function b64Blob(d){const bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:d.slice(5,d.indexOf(';'))})}
 async function houseAd(w,h){
  const k=2,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d');x.scale(k,k);
@@ -1182,14 +1192,17 @@ function aSettings(p){
  p.innerHTML='<form id="sf" class="f panel" novalidate style="max-width:760px">'+F.map(([k,n])=>'<label>'+n+'<input id="s_'+k+'" value="'+esc(SET[k])+'"'+(/Fee|Over/.test(k)?' type="number" inputmode="numeric"':'')+'></label>').join('')+
  '<label class="full">Scrolling announcements (one per line)<textarea id="s_marquee" style="height:120px">'+esc(SET.marquee)+'</textarea></label>'+
  '<div class="err full" id="se"></div><div class="full"><button class="btn b">Save settings</button></div></form>'+
- '<form id="pwf" class="f panel" novalidate style="max-width:760px;margin-top:12px"><h3 class="full">Admin password</h3><label>Current password<input id="pw_old" type="password" autocomplete="current-password"></label><label>New password<input id="pw_new" type="password" autocomplete="new-password"></label><div class="err full" id="pwe"></div><div class="full"><button class="btn o">Change password</button></div><p class="small full" style="margin:0">The new password is kept on this device only.</p></form>'+
+ '<form id="pwf" class="f panel" novalidate style="max-width:760px;margin-top:12px"><h3 class="full">Admin password</h3><label>Current password<input id="pw_old" type="password" autocomplete="current-password"></label><label>New password<input id="pw_new" type="password" autocomplete="new-password"></label><div class="err full" id="pwe"></div><div class="full"><button class="btn o">Change password</button></div><p class="small full" style="margin:0">Use at least 8 characters. The new password works on every device.</p></form>'+
  '<div class="panel" style="max-width:760px;margin-top:12px"><h3>Sign out</h3><button class="btn o sm" id="lo">Sign out of admin</button></div>';
  $('#sf').onsubmit=async e=>{e.preventDefault();const d={};F.forEach(([k])=>d[k]=/Fee|Over/.test(k)?+val('s_'+k)||0:val('s_'+k));d.marquee=$('#s_marquee').value;
   if(d.facebook&&!/^https:\/\//.test(d.facebook)){$('#se').textContent='Facebook link must start with https://';return}
   await write(db&&db.doc('settings/shop').set(d),'Settings saved')};
- $('#pwf').onsubmit=async e=>{e.preventDefault();if(await sha(val('pw_old'))!==adminHash()){$('#pwe').textContent='Current password is wrong.';return}
-  const v=$('#pw_new').value;if(v.length<6){$('#pwe').textContent='Use at least 6 characters.';return}
-  try{localStorage.setItem('nibaAdmHash',await sha(v));toast('Password changed');$('#pw_old').value=$('#pw_new').value='';$('#pwe').textContent=''}catch(x){toast('Could not save here')}};
+ $('#pwf').onsubmit=async e=>{e.preventDefault();const old=$('#pw_old').value,v=$('#pw_new').value;
+  if(!sb){$('#pwe').textContent='The shop database isn’t connected yet.';return}
+  if(v.length<8){$('#pwe').textContent='Use at least 8 characters.';return}
+  try{const c=await sb.auth.signInWithPassword({email:USER.email,password:old});if(c.error){$('#pwe').textContent='Current password is wrong.';return}
+   const r=await sb.auth.updateUser({password:v});if(r.error){$('#pwe').textContent=r.error.message;return}
+   toast('Password changed');$('#pw_old').value=$('#pw_new').value='';$('#pwe').textContent=''}catch(x){$('#pwe').textContent='Couldn’t change the password. Try again.'}};
  $('#lo').onclick=signOut;
 }
 function confirmDel(what,go){
@@ -1199,27 +1212,63 @@ function confirmDel(what,go){
 }
 async function write(promise,msg){
  if(!promise){toast('Offline preview: changes can’t be saved here');return false}
- try{await promise;toast(msg);return true}catch(e){toast(/perm|denied|forbid|rule/i.test(String(e&&(e.code||e.message)))?'Only the shop owner or editors can save changes':'Couldn’t save: '+(e&&e.message||'try again'));return false}
+ try{await promise;toast(msg);return true}catch(e){toast(/perm|denied|forbid|rule|security|policy|42501/i.test(String(e&&(e.code+' '+e.message)))?'Only the shop admin can save changes. Try signing in again.':'Couldn’t save: '+(e&&e.message||'try again'));return false}
 }
 
-/* ---------- live data ---------- */
+/* ---------- live data (Supabase) ---------- */
+/* Each table holds rows of {id, data}. This small layer gives the store the same
+   doc().set/update/delete and collection().onSnapshot calls it was written with. */
 const rows=s=>(s.docs||[]).map(d=>({id:d.id,...d.data()}));
-function connect(){
- if(!window.claude||!window.claude.use){adStatus();return}
- window.claude.use('db').then(d=>{
-  db=d;if(!db){adStatus();return}
-  let got=false;const timer=setTimeout(()=>{if(!got)adStatus()},10000);
-  db.collection('categories').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;got=true;clearTimeout(timer);live=true;CATS=rows(s);drawStore();if(document.body.classList.contains('adm'))drawAdmin()},()=>{});
-  db.collection('products').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;live=true;PRODS=rows(s);drawStore();if(document.body.classList.contains('adm'))drawAdmin()},()=>{});
-  db.doc('settings/shop').onSnapshot(s=>{if(s.exists){SET={...DEF_SET,...s.data()};drawInfo();if($('#co').classList.contains('on')&&C.step===2)drawCo()}},()=>{});
-  db.collection('ads').onSnapshot(s=>{ADS=Object.fromEntries(rows(s).map(a=>[a.id,a]));drawAds();if(document.body.classList.contains('adm')&&A.tab==='ads'&&!$('#am').classList.contains('on'))drawAdmin()},()=>{});
-  db.collection('orders').onSnapshot(s=>{ORDERS=rows(s);if(document.body.classList.contains('adm')&&!$('#am').classList.contains('on'))drawAdmin()},()=>{});
- }).catch(()=>adStatus());
- window.claude.use('assets').then(a=>{assets=a}).catch(()=>{});
+const BOOT_ADMIN=location.hash==='#admin';
+const RELOADS=[];
+function sbDb(){
+ const split=p=>{const i=p.indexOf('/');return [p.slice(0,i),p.slice(i+1)]};
+ const must=r=>{if(r.error)throw r.error;if(Array.isArray(r.data)&&!r.data.length)throw Object.assign(new Error('permission denied'),{code:'42501'});return r.data};
+ return {
+  doc(path){const [t,id]=split(path);return{
+   set:async d=>must(await sb.from(t).upsert({id,data:d}).select('id')),
+   update:async patch=>{const cur=must(await sb.from(t).select('data').eq('id',id));must(await sb.from(t).update({data:{...cur[0].data,...patch}}).eq('id',id).select('id'))},
+   delete:async()=>must(await sb.from(t).delete().eq('id',id).select('id'))}},
+  collection(t){return{onSnapshot(cb){
+   let tm,stop=false;
+   const load=async()=>{if(stop)return;const r=await sb.from(t).select('id,data');if(r.error||stop)return;cb({docs:r.data.map(x=>({id:x.id,data:()=>x.data||{}}))})};
+   load();RELOADS.push(load);
+   const ch=sb.channel('niba-'+t+'-'+uid()).on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(tm);tm=setTimeout(load,300)}).subscribe();
+   return()=>{stop=true;const i=RELOADS.indexOf(load);if(i>=0)RELOADS.splice(i,1);sb.removeChannel(ch)}}}}
+ };
+}
+let stopOrders=null;
+function watchOrders(on){
+ if(on&&db&&!stopOrders)stopOrders=db.collection('orders').onSnapshot(s=>{ORDERS=rows(s);if(document.body.classList.contains('adm')&&!$('#am').classList.contains('on'))drawAdmin()});
+ if(!on&&stopOrders){stopOrders();stopOrders=null;ORDERS=[]}
+}
+async function connect(){
+ const cfg=window.NIBA_SUPABASE||{};
+ if(!cfg.url||!cfg.key){adStatus();return}
+ try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=createClient(cfg.url,cfg.key)}
+ catch(e){console.error('Supabase did not load',e);adStatus();return}
+ db=sbDb();
+ assets={upload:async blob=>{
+  const ext=({'image/png':'png','image/webp':'webp'})[blob.type]||'jpg',name=uid()+'.'+ext;
+  const r=await sb.storage.from('images').upload(name,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});
+  if(r.error)throw r.error;return{url:sb.storage.from('images').getPublicUrl(name).data.publicUrl}}};
+ db.collection('categories').onSnapshot(s=>{live=true;CATS=rows(s);drawStore();if(document.body.classList.contains('adm'))drawAdmin()});
+ db.collection('products').onSnapshot(s=>{live=true;PRODS=rows(s);drawStore();if(document.body.classList.contains('adm'))drawAdmin()});
+ db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='shop');if(d){SET={...DEF_SET,...d.data()};drawInfo();if($('#co').classList.contains('on')&&C.step===2)drawCo()}});
+ db.collection('ads').onSnapshot(s=>{ADS=Object.fromEntries(rows(s).map(a=>[a.id,a]));drawAds();if(document.body.classList.contains('adm')&&A.tab==='ads'&&!$('#am').classList.contains('on'))drawAdmin()});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')RELOADS.forEach(f=>f())});
+ let first=true;
+ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{
+  const boot=first;first=false;
+  if(!session){if(isAdmin()){watchOrders(false);setUser(null);if(location.hash==='#admin')location.hash='top'}return}
+  if(ev==='TOKEN_REFRESHED'&&isAdmin())return;
+  if(await adminOk()){becomeAdmin(session.user.email);if(boot&&BOOT_ADMIN){$('#lg').classList.remove('on');location.hash='admin'}}
+  else if(isAdmin()){watchOrders(false);setUser(null)}
+ },0)});
 }
 
 $('#yr').textContent=new Date().getFullYear();
-const APP_URL='https://claude.ai/artifact/6PfyawAMuzKTkT3q3rtST7';
+const APP_URL=location.origin+'/';
 const HOW={android:[['Open this link in <b>Chrome</b> on your Android phone.'],['Tap the <b>⋮ menu</b> at the top right.'],['Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.'],['Open <b>NIBA</b> from your home screen, like any app.']],
  ios:[['Open this link in <b>Safari</b> on your iPhone or iPad.'],['Tap the <b>Share</b> button (square with an arrow up).'],['Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.'],['Open <b>NIBA</b> from your home screen, like any app.']]};
 function getApp(os){
@@ -1242,6 +1291,5 @@ $('#mOrders').onclick=()=>{closeAll();myOrders()};
 paintTheme();drawAcct();drawStore();route();connect();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

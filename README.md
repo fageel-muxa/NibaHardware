@@ -1,37 +1,38 @@
 # NIBA Hardware online store
 
-Online store for NIBA Hardware (Showroom, Nirolhu Magu, Malé).
+Online store for NIBA Hardware (Showroom, Nirolhu Magu, Malé). Plain HTML and JavaScript with no build step, hosted on Netlify, with Supabase for the database, admin sign-in and photo storage.
 
 ## What's in this folder
 
-- `index.html` – the whole store: shop, cart, checkout, sign-in, Get the app popup, ad spaces and the Admin area (dashboard, orders, products, categories, ads, settings).
-- `img/` – product, category and banner photos cut from the NIBA posters.
-  - `c_*.jpg` – category photos
-  - `p_*.jpg` – product photos
-  - `hero.jpg` – main home page banner
-- `seed/` – the starting data as JSON files: 8 categories, 19 products, shop settings and 10 sample orders marked "(sample)".
+- `index.html`: the whole store. It has the shop, cart, checkout, sign-in, the "Get the app" popup, ad spaces and the Admin area (dashboard, orders, products, categories, ads, settings).
+- `config.js`: the Supabase project URL and publishable key. Both are meant to be public. Never put the secret or service_role key here.
+- `img/`: product, category and banner photos.
+- `supabase/setup.sql`: tables, access rules, the order function and the photo bucket. Run it once in the Supabase SQL Editor.
+- `supabase/seed.sql`: the starting catalog (8 categories, 19 products and the shop settings).
+- `seed/`: the same starting data as JSON, plus 10 sample orders that aren't loaded.
+- `netlify.toml`: Netlify settings. It keeps `supabase/` and `seed/` off the public site.
 
-## Admin sign-in
+## How the data is protected
 
-- Email: fageel@gmail.com
-- Password: 1234 (change it in Admin → Settings, and use a stronger one)
+- Anyone can read categories, products, ads and shop settings.
+- Only admins can change them, read orders or upload photos. An admin is a Supabase Auth user whose email is in the `admins` table.
+- Customers place orders through `place_order()`. It takes prices and the delivery fee from the database, checks the details, lowers stock and gives the order number (NH-100001, NH-100002, and so on).
+- "My orders" uses `my_orders()`. For a mobile number, it shows only the order number, date, status, item count and total.
 
-## Important before moving it to your own website
+## Setting up
 
-This version is built to run inside Claude. These parts use Claude's built-in storage and won't work on another host until they're connected to a real database (for example Supabase or Firebase):
+1. Create a Supabase project. In the SQL Editor, run `supabase/setup.sql` and then `supabase/seed.sql`.
+2. Go to Authentication → Users → Add user. Enter the admin email and a strong password, and tick "Auto confirm user". Then run:
+   `insert into public.admins (email) values ('the-admin-email') on conflict do nothing;`
+3. Put the project URL and publishable key in `config.js`.
+4. Deploy the folder to Netlify. No build command is needed.
 
-- products, categories, settings and ads saved from Admin
-- customer orders and transfer slips
-- photo uploads in Admin
+## Still to do for a full launch
 
-Without that connection, the page still opens and shows the built-in products and photos, but nothing can be saved.
-
-Also still to do for a real launch:
-
-- Google and eFaas sign-in need a registered app on your own website address.
-- Card payments need a bank payment gateway (BML or MIB).
-- Admin sign-in should move to a server, because the check runs in the page.
+- Card payments need a bank payment gateway (BML or MIB). Until then, the card option shows "Coming soon" and the database accepts only bank transfer and cash.
+- Google and eFaas sign-in need apps registered for the store's web address.
 - Ewity POS stock sync needs API access from Ewity and a small server part (for example Netlify Functions).
+- Anyone can place an order, so watch for fake orders. Add a captcha or rate limit if they become a problem.
 
 ## Ad sizes used
 
