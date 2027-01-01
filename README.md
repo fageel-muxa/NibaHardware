@@ -4,11 +4,12 @@ Online store for NIBA Hardware (Showroom, Nirolhu Magu, Malé). Plain HTML and J
 
 ## What's in this folder
 
-- `index.html`: the whole store. It has the shop, cart, checkout, sign-in, the "Get the app" popup, ad spaces and the Admin area (dashboard, orders, products, categories, ads, settings).
+- `index.html`: the whole store. It has the shop (categories, subcategories, product details), cart, checkout (logged in or as a guest), the login pages (log in, create account, forgot password, Google), the "Get the app" popup, ad spaces and the Admin area (dashboard, orders, products, categories, ads, settings).
+- `catalog.js`: the built-in catalog, with 8 categories and their subcategories, and 50 sample products with specs. In Admin → Products, "Add sample products" copies any that are missing into the database.
 - `config.js`: the Supabase project URL and publishable key. Both are meant to be public. Never put the secret or service_role key here.
 - `img/`: product, category and banner photos.
 - `supabase/setup.sql`: tables, access rules, the order function and the photo bucket. Run it once in the Supabase SQL Editor.
-- `supabase/seed.sql`: the starting catalog (8 categories, 19 products and the shop settings).
+- `supabase/seed.sql`: the starting catalog, made from `catalog.js`, plus the shop settings.
 - `seed/`: the same starting data as JSON, plus 10 sample orders that aren't loaded.
 - `netlify.toml`: Netlify settings. It keeps `supabase/` and `seed/` off the public site.
 
@@ -27,10 +28,17 @@ Online store for NIBA Hardware (Showroom, Nirolhu Magu, Malé). Plain HTML and J
 3. Put the project URL and publishable key in `config.js`.
 4. Deploy the folder to Netlify. No build command is needed.
 
+## Accounts and Google sign-in
+
+- Customers create accounts with email and password. Supabase sends the confirmation and password reset emails.
+- In Supabase → Authentication → URL Configuration, set **Site URL** to the store's address (https://nibahardware.netlify.app). Add the same address under **Redirect URLs**. Without this, the email links open the wrong address.
+- Supabase's built-in email sender only sends a few emails an hour. For a busy shop, add your own SMTP under Authentication → Emails.
+- Google: create an OAuth client in Google Cloud Console (type "Web application"). Its authorised redirect URI is `https://<project>.supabase.co/auth/v1/callback`. Paste its client ID and secret into Supabase → Authentication → Sign In / Providers → Google, and switch it on. Until then, the Google button says it's being set up.
+
 ## Still to do for a full launch
 
 - Card payments need a bank payment gateway (BML or MIB). Until then, the card option shows "Coming soon" and the database accepts only bank transfer and cash.
-- Google and eFaas sign-in need apps registered for the store's web address.
+- eFaas sign-in needs NIBA to be registered with NCIT.
 - Ewity POS stock sync needs API access from Ewity and a small server part (for example Netlify Functions).
 - Anyone can place an order, so watch for fake orders. Add a captcha or rate limit if they become a problem.
 

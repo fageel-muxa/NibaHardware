@@ -47,7 +47,7 @@ nav.main a:hover{background:var(--sky);color:var(--ink)}
 .ib{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--card);position:relative;flex:none}
 .ib:hover{border-color:var(--blue);color:var(--blue)}
 .badge{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#1a1200;font-size:11px;font-weight:700;border-radius:20px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px}
-#menuBtn{display:none}
+#menuBtn{display:grid}
 .acw{position:relative;flex:none}
 .acct{height:42px;display:flex;align-items:center;gap:7px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:12.5px;max-width:170px}
 .acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -83,13 +83,18 @@ nav.main a:hover{background:var(--sky);color:var(--ink)}
   <button class="ib" id="cartBtn" aria-label="Open cart"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="badge" id="cnt">0</span></button>
  </div>
  <nav class="catnav" aria-label="Categories"><div class="wrap" id="catNav"></div></nav>
+ <div class="mega" id="mega" hidden></div>
 </header>
 <div class="drawer l" id="menuD"><div class="sh" data-close></div><div class="pn">
  <header><span class="ft" style="font-weight:800">Menu</span><button class="ib" data-close aria-label="Close menu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
  <div class="body mnav">
   <label class="srch" style="display:flex;max-width:none;margin:0 0 8px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q2" type="search" placeholder="Search products" aria-label="Search products"></label>
-  <a href="#shop">Shop all</a><a href="#new">New arrivals</a><a href="#delivery">Delivery &amp; payment</a><a href="#contact">Contact</a><a href="#app">Get the app</a><a href="#admin">Admin</a><a href="#top" id="mOrders" hidden>My orders</a>
+  <a href="#top">Home</a>
+  <details open><summary>Shop</summary><div class="sub"><a href="#shop" data-cat="all">All products</a><a href="#new">New arrivals</a></div></details>
   <h4>Categories</h4><div id="mcats"></div>
+  <h4>More</h4>
+  <details><summary>My account</summary><div class="sub"><a href="#login" id="mLogin">Log in</a><a href="#signup" id="mSignup">Create account</a><a href="#top" id="mOrders" hidden>My orders</a><a href="#admin" id="mAdmin" hidden>Admin dashboard</a><a href="#top" id="mOut" hidden>Sign out</a></div></details>
+  <details><summary>Help &amp; info</summary><div class="sub"><a href="#delivery">Delivery &amp; payment</a><a href="#contact">Contact us</a><a href="#app">Get the app</a></div></details>
  </div>
 </div></div>
 
@@ -193,6 +198,7 @@ nav.main a:hover{background:var(--sky);color:var(--ink)}
 <div class="wrap adrow"><div class="adw" data-slot="feed"></div></div>
 <section class="sec wrap" id="shop" style="padding-top:0">
  <div class="sh2"><h2 id="shopTitle">All products</h2><span class="small" id="shopCount"></span></div>
+ <div class="subs" id="subChips"></div>
  <div class="tools">
   <select id="catSel" aria-label="Category"></select>
   <select id="sort" aria-label="Sort"><option value="pop">Popular</option><option value="new">Newest</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="az">Name A–Z</option></select>
@@ -369,33 +375,80 @@ h3.sub{font-size:14px;font-weight:700;margin:4px 0 10px}
 .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
 @media(max-width:700px){.lgw{grid-template-columns:1fr}.lgart{min-height:140px;border-radius:14px 14px 0 0;padding:20px}}
 </style>
-<div class="modal" id="lg" role="dialog" aria-modal="true" aria-label="Sign in"><div class="mbox" style="width:min(820px,100%)"><div class="lgw">
- <div class="lgart"><svg width="56" height="48" aria-hidden="true"><use href="#nlogo"/></svg><h2 style="margin-top:12px">Welcome to NIBA Hardware</h2><p>Sign in to check out faster, track your orders and keep your delivery details.</p></div>
- <div class="lgf">
-  <div style="display:flex;justify-content:flex-end;margin:-8px -8px 4px 0"><button class="ib" id="lgX" aria-label="Close sign in"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="ltabs"><button id="ltC" class="on">Customer</button><button id="ltA">Admin</button></div>
-  <div id="lgCust">
-   <button class="sso" id="ssoG" type="button"><span class="lg" style="background:#fff;color:#1e7ae0;border:1px solid var(--line)">G</span>Continue with Google <small>Setup needed</small></button>
-   <button class="sso" id="ssoE" type="button"><span class="lg" style="background:#0f7a5a;color:#fff;font-size:10px">eF</span>Continue with eFaas <small>Setup needed</small></button>
-   <div class="ssonote" id="ssoNote" hidden></div>
-   <div class="or">or sign in with your mobile number</div>
-   <form id="lgForm" class="f" novalidate>
-    <label class="full">Full name<input id="l_name" autocomplete="name" placeholder="Your name"></label>
-    <label>Mobile number<input id="l_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="7xx xxxx"></label>
-    <label>Email (optional)<input id="l_email" type="email" autocomplete="email" placeholder="you@email.com"></label>
-    <div class="err full" id="le"></div>
-    <button class="btn b full">Sign in</button>
-   </form>
-  </div>
-  <form id="lgAdm" class="f" novalidate hidden>
-   <label class="full">Admin email<input id="a_email" type="email" autocomplete="username" placeholder="admin email"></label>
-   <label class="full">Password<input id="a_pass" type="password" autocomplete="current-password"></label>
-   <div class="err full" id="ae"></div>
-   <button class="btn b full">Sign in as admin</button>
-   <p class="small full" style="margin:0">Only accounts listed as admins in the shop database can change products, orders and settings.</p>
-  </form>
- </div>
-</div></div></div>
+<style>
+#auth{display:none;min-height:calc(100vh - 150px);padding:32px 16px 56px;background:radial-gradient(1100px 380px at 50% -8%,color-mix(in srgb,var(--blue) 16%,transparent),transparent),var(--bg)}
+body.authp #auth{display:block}
+body.authp #store,body.authp footer.ft2,body.authp .adrail,body.authp #admin{display:none!important}
+.authc{max-width:430px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px 22px;box-shadow:0 20px 50px #0b2a5b1f}
+.alogo{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;margin-bottom:16px}
+.alogo svg{width:66px;height:58px}
+.alogo .w{font-family:Montserrat;font-weight:900;font-size:32px;line-height:.9;color:light-dark(#0d2f6e,#fff)}.alogo .w i{font-style:normal;color:var(--blue)}
+.alogo small{font-family:Montserrat;font-weight:700;font-size:11px;letter-spacing:.24em;color:light-dark(#0d2f6e,#cfe0ff)}
+.authc h1{font-size:21px;text-align:center;margin:0 0 4px}
+.authc .lead{text-align:center;margin:0 0 18px}
+.authc .sso{margin-bottom:0}
+.arow{display:flex;justify-content:flex-end;margin-top:-6px}
+.arow a,.alinks a,.aguest{color:var(--blue);font-weight:600;text-decoration:none;background:none;border:0;padding:0;font-size:13px}
+.alinks{text-align:center;font-size:13px;margin-top:16px}
+.aok{background:color-mix(in srgb,#16a34a 13%,transparent);border:1px solid color-mix(in srgb,#16a34a 35%,transparent);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:10px}
+.aback{display:block;text-align:center;margin-top:16px;color:var(--mute);font-size:12.5px;text-decoration:none}
+.aback:hover{color:var(--blue)}
+.mnav details>summary{display:flex;align-items:center;justify-content:space-between;padding:10px 8px;border-radius:8px;font-weight:600;cursor:pointer;list-style:none;color:var(--ink)}
+.mnav details>summary::-webkit-details-marker{display:none}
+.mnav details>summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;margin:0 6px 4px 0}
+.mnav details[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+.mnav details>summary:hover{background:var(--sky)}
+.mnav .sub{margin:0 0 6px 14px;padding-left:8px;border-left:2px solid var(--line)}
+.mnav .sub a{padding:7px 8px;font-size:13px;font-weight:400}
+.mnav .sub small{margin-left:auto;color:var(--mute)}
+.mnav .sub details>summary{font-weight:500;font-size:13px;padding:7px 8px}
+.catnav .cv{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-left:3px}
+.mega{position:absolute;top:100%;left:0;z-index:35;display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 18px 40px #0b2a5b33;padding:12px 14px;max-width:calc(100vw - 16px)}
+.mega .mcol{display:flex;flex-direction:column;min-width:220px}
+.mega .mcol a{padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;display:flex;justify-content:space-between;gap:14px}
+.mega .mcol a:hover{background:var(--sky);color:var(--blue)}
+.mega .mall{font-weight:700}
+.mega small{color:var(--mute)}
+.mega .mprod{display:grid;grid-template-columns:repeat(2,196px);gap:6px;border-left:1px solid var(--line);padding-left:14px;align-content:start}
+.mega .mprod h4{grid-column:1/-1;margin:4px 0 2px;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.mega .mprod a{display:flex;gap:9px;align-items:center;text-decoration:none;color:var(--ink);font-size:12px;padding:5px;border-radius:8px;line-height:1.3}
+.mega .mprod a:hover{background:var(--sky)}
+.mega .mprod img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none}
+.mega .mprod b{display:block;font-size:12px;margin-top:2px}
+.subs{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.subs:empty{display:none}
+.subs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:500}
+.subs button:hover{border-color:var(--blue);color:var(--blue)}
+.subs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.subs small{opacity:.7;margin-left:3px}
+[data-pv]{cursor:pointer}
+#amBox:has(.qv){width:min(880px,100%)!important}
+.qv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px}
+.qvi{position:relative;border-radius:12px;overflow:hidden;background:var(--bg);aspect-ratio:1}
+.qvi img{width:100%;height:100%;object-fit:cover}
+.qvb h2{font-size:20px;margin:4px 0 8px;line-height:1.2}
+.qvb .pr{font-size:22px}.qvb .pr s{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.qvb p{font-size:13.5px;color:var(--mute);margin:10px 0}
+.specs{width:100%;border-collapse:collapse;font-size:12.5px}
+.specs th{text-align:left;color:var(--mute);font-weight:500;padding:6px 10px 6px 0;width:36%;vertical-align:top;border-top:1px solid var(--line)}
+.specs td{padding:6px 0;border-top:1px solid var(--line)}
+@media(max-width:700px){.qv{grid-template-columns:1fr}.qvi{aspect-ratio:4/3}}
+.coch{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px}
+.coch .cc{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.coch .cc h3{font-size:15px}.coch .cc p{margin:0 0 6px}
+.coch .cc .btn{width:100%;justify-content:center}
+@media(max-width:640px){.coch{grid-template-columns:1fr}}
+</style>
+<section id="auth" aria-label="Your account"><div class="authc">
+ <a class="alogo" href="#top" aria-label="NIBA Hardware home"><svg aria-hidden="true"><use href="#nlogo"/></svg><span class="w">N<i>I</i>BA</span><small>HARDWARE</small></a>
+ <h1 id="auT">Log in</h1><p class="small lead" id="auS"></p>
+ <div id="auG"><button class="sso" id="gBtn" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button><div class="ssonote" id="gNote" hidden></div><div class="or">or use your email</div></div>
+ <form id="auF" class="f" novalidate></form>
+ <div class="err" id="auE" role="alert"></div><div class="aok" id="auOk" hidden></div>
+ <div class="alinks" id="auL"></div>
+ <div class="alinks" id="auGuest" hidden><button type="button" class="aguest" id="auGuestBtn">Continue as guest instead</button></div>
+ <a href="#top" class="aback">← Back to the store</a>
+</div></section>
 
 <style>
 #admin{display:none;min-height:70vh}
@@ -658,6 +711,7 @@ body.adm .adrail{display:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>
+<script src="catalog.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <section id="admin">
  <div class="ahd"><div class="wrap">
@@ -680,28 +734,7 @@ const ico=p=>'<svg class="i" viewBox="0 0 24 24">'+p+'</svg>';
 const I={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
 
 /* ---------- built-in catalog, shown until the shop database answers ---------- */
-const DEF_CATS=[['mirrors','Mirrors & vanities','Stylish designs for modern spaces','c_mirror'],['showers','Shower sets','Premium hot & cold shower sets','c_shower'],['columns','Shower columns','Premium quality selections','c_column'],['faucets','Faucets & taps','Kitchen & bathroom','c_faucet'],['toilets','Toilets & sanitary ware','Durable & water efficient','c_toilet'],['tiles','Tiles & wall panels','Modern designs for your walls','c_tiles'],['bathacc','Bathroom accessories','For your perfect bathroom','c_bath'],['fittings','Hardware fittings','Quality fittings for every project','c_fitting']].map((a,i)=>({id:a[0],name:a[1],desc:a[2],img:'img/'+a[3]+'.jpg',order:i}));
-const DEF_PRODS=[
- ['Black square rain shower set','showers','p_shower_black',2450,2850,12,1,'Matte black rain shower set with square overhead, hand shower and hot & cold mixer.'],
- ['Chrome round rain shower set','showers','p_shower_chrome',1950,0,9,0,'Round chrome rain head, adjustable slide bar and hand shower.'],
- ['Thermostatic shower column, black','columns','p_column_black',3650,0,5,1,'Thermostatic mixer with shelf, rain head and handheld shower.'],
- ['Shower column, black & chrome','columns','c_column',2890,3200,7,0,'Complete wall-mounted column in mixed finishes.'],
- ['Pull-down kitchen faucet, white','faucets','p_faucet_white',1290,0,8,1,'High-arc swan neck with pull-down spray, hot & cold.'],
- ['Brushed steel kitchen faucet','faucets','p_faucet_steel',1150,0,14,0,'Stainless steel high-arc faucet for kitchen sinks.'],
- ['Basin mixer tap','faucets','p_basin_mixer',650,750,25,0,'Single-lever basin mixer in black or brushed steel.'],
- ['Black frame mirror with shelf','mirrors','p_mirror_black',890,0,10,0,'Rectangular bathroom mirror with matching black shelf.'],
- ['Oval wall mirror','mirrors','p_mirror_oval',750,0,6,1,'Slim-frame oval mirror for modern bathrooms.'],
- ['Vanity cabinet with basin','mirrors','p_vanity',4200,0,3,0,'Wall-hung vanity with ceramic basin and storage.'],
- ['One-piece toilet','toilets','p_toilet',3950,4400,6,0,'Square one-piece WC with soft-close seat, dual flush.'],
- ['Bidet spray & hand shower set','bathacc','p_hand_shower',285,0,40,0,'Handheld bidet spray with hose and holder.'],
- ['PVC wall panel, damask','tiles','p_panel_damask',165,0,120,1,'Waterproof decorative wall panel. Price per panel.'],
- ['PVC wall panel, grey','tiles','p_panel_grey',145,0,140,0,'Plain grey waterproof wall panel. Price per panel.'],
- ['Square rain shower head, black','bathacc','p_head_square',420,0,18,1,'Large square overhead shower head with anti-lime nozzles.'],
- ['Round rain shower head, chrome','bathacc','p_head_round',380,0,20,0,'Round chrome overhead shower head.'],
- ['Flexible shower hose 1.5 m','bathacc','p_hose',95,0,60,0,'Stainless steel braided hose, standard fittings.'],
- ['Stainless steel fittings','fittings','p_steel_fit',45,0,200,0,'Rods, handles and brackets in assorted sizes. Price each.'],
- ['PVC pipe fittings','fittings','p_pvc_fit',12,0,500,0,'Elbows, tees and sockets for plumbing. Price each.']
-].map((a,i)=>({id:'p'+(i+1),name:a[0],cat:a[1],img:'img/'+a[2]+'.jpg',price:a[3],old:a[4],stock:a[5],isNew:!!a[6],desc:a[7],pop:100-i*3,created:'2026-12-'+String(1+i).padStart(2,'0')}));
+const DEF_CATS=window.NIBA_CATALOG.cats,DEF_PRODS=window.NIBA_CATALOG.prods;
 const DEF_SET={phone:'7554994',phone2:'9534994',email:'nibamv@gmail.com',facebook:'https://www.facebook.com/nibahardware',address:"Showroom, Nirolhu Magu, Malé",hours:'Sat–Thu, 9 am – 10 pm',bank:'BML Islamic',accName:'NIBA HARDWARE',accNo:'',maleFee:50,freeOver:1500,islandFee:150,
  marquee:"Build a better home with NIBA\nNew arrivals: thermostatic shower columns and pull-down kitchen faucets\nDelivery to every island by ferry and cargo boat\nPay by BML Islamic transfer, card or cash on delivery\nCall or WhatsApp 7554994 / 9534994"};
 
@@ -712,7 +745,7 @@ const prodById=()=>Object.fromEntries(PRODS.map(p=>[p.id,p]));
 const ATOLLS={'Malé region':['Malé','Hulhumalé','Villimalé'],'Kaafu':['Maafushi','Thulusdhoo','Guraidhoo','Himmafushi','Huraa','Dhiffushi','Gulhi','Kaashidhoo'],'Haa Alif':['Dhidhdhoo','Hoarafushi','Ihavandhoo','Kelaa'],'Haa Dhaalu':['Kulhudhuffushi','Hanimaadhoo','Nolhivaram'],'Shaviyani':['Funadhoo','Milandhoo','Komandoo'],'Noonu':['Manadhoo','Velidhoo','Holhudhoo'],'Raa':['Ungoofaaru','Dhuvaafaru','Alifushi','Meedhoo'],'Baa':['Eydhafushi','Thulhaadhoo','Dharavandhoo'],'Lhaviyani':['Naifaru','Hinnavaru','Kurendhoo'],'Alif Alif':['Rasdhoo','Ukulhas','Thoddoo'],'Alif Dhaal':['Mahibadhoo','Dhangethi','Maamigili','Dhigurah'],'Vaavu':['Felidhoo','Keyodhoo'],'Meemu':['Muli','Dhiggaru'],'Faafu':['Nilandhoo','Magoodhoo','Feeali'],'Dhaalu':['Kudahuvadhoo','Meedhoo','Bandidhoo'],'Thaa':['Veymandoo','Thimarafushi','Guraidhoo'],'Laamu':['Fonadhoo','Gan','Isdhoo'],'Gaafu Alif':['Villingili','Dhaandhoo','Kolamaafushi'],'Gaafu Dhaalu':['Thinadhoo','Gadhdhoo','Fiyoaree'],'Gnaviyani':['Fuvahmulah'],'Addu City':['Hithadhoo','Maradhoo','Feydhoo','Hulhudhoo']};
 
 /* ---------- local prefs ---------- */
-let S={cat:'all',q:'',sort:'pop',view:'grid',cart:{}};
+let S={cat:'all',sub:'',q:'',sort:'pop',view:'grid',cart:{}};
 try{const s=JSON.parse(localStorage.getItem('niba')||'{}');if(s.cart)S.cart=s.cart;if(s.view)S.view=s.view;if(s.theme)document.documentElement.dataset.theme=s.theme}catch(e){}
 const save=()=>{try{localStorage.setItem('niba',JSON.stringify({cart:S.cart,view:S.view,theme:document.documentElement.dataset.theme||''}))}catch(e){}};
 
@@ -745,14 +778,40 @@ function drawInfo(){
 
 /* ---------- categories ---------- */
 const cnt=c=>PRODS.filter(p=>p.cat===c).length;
+/* subcategories: the category's own list, plus any a product uses that isn't listed */
+function catSubs(cid){const c=catById()[cid],a=Array.isArray(c&&c.subs)?c.subs.filter(Boolean).map(String):[];PRODS.forEach(p=>{if(p.cat===cid&&p.sub&&!a.includes(p.sub))a.push(p.sub)});return a}
+const subCnt=(cid,sub)=>PRODS.filter(p=>p.cat===cid&&p.sub===sub).length;
+/* dropdown under the category bar (mouse only; phones use the menu and the chips in the shop) */
+let megaT;
+function showMega(a){
+ const id=a.dataset.mega,c=catById()[id],mega=$('#mega');if(!c)return;
+ const sb=catSubs(id),top=PRODS.filter(p=>p.cat===id).sort((x,y)=>(y.pop||0)-(x.pop||0)).slice(0,4);
+ if(!sb.length&&!top.length){mega.hidden=true;return}
+ mega.innerHTML='<div class="mcol"><a class="mall" href="#shop" data-cat="'+esc(id)+'">All '+esc(c.name)+'<small>'+cnt(id)+' items</small></a>'+sb.map(x=>'<a href="#shop" data-cat="'+esc(id)+'" data-sub="'+esc(x)+'">'+esc(x)+'<small>'+subCnt(id,x)+'</small></a>').join('')+'</div>'+
+  (top.length?'<div class="mprod"><h4>Popular in '+esc(c.name)+'</h4>'+top.map(p=>'<a href="#shop" data-pv="'+esc(p.id)+'"><img src="'+safeImg(p.img)+'" alt="" loading="lazy"><span>'+esc(p.name)+'<b>'+mvr(p.price)+'</b></span></a>').join('')+'</div>':'');
+ mega.hidden=false;
+ const hb=$('header.top').getBoundingClientRect(),r=a.getBoundingClientRect();
+ mega.style.left=Math.max(8,Math.min(r.left-hb.left,hb.width-mega.offsetWidth-8))+'px';
+}
+function hideMega(now){clearTimeout(megaT);if(now===true){$('#mega').hidden=true;return}megaT=setTimeout(()=>{$('#mega').hidden=true},200)}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+ $('#catNav').addEventListener('mouseover',e=>{const a=e.target.closest('a[data-mega]');if(a){clearTimeout(megaT);showMega(a)}else if(e.target.closest('a'))hideMega(true)});
+ $('#catNav').addEventListener('mouseleave',()=>hideMega());
+ $('#mega').addEventListener('mouseenter',()=>clearTimeout(megaT));
+ $('#mega').addEventListener('mouseleave',()=>hideMega());
+ $('#catNav').addEventListener('scroll',()=>hideMega(true),{passive:true});
+ addEventListener('scroll',()=>{if(!$('#mega').hidden)hideMega(true)},{passive:true});
+}
 function drawCats(){
  const cs=CATS.slice().sort((a,b)=>(a.order??0)-(b.order??0));
  $('#catGrid').innerHTML='<button class="cat all'+(S.cat==='all'?' on':'')+'" data-cat="all"><span>All products<small>'+PRODS.length+' items</small></span></button>'+
   cs.map(c=>'<button class="cat'+(S.cat===c.id?' on':'')+'" data-cat="'+esc(c.id)+'"><img src="'+safeImg(c.img)+'" alt="" loading="lazy"><span>'+esc(c.name)+'<small>'+cnt(c.id)+' items</small></span></button>').join('');
  $('#catSel').innerHTML='<option value="all">All categories</option>'+cs.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  $('#catSel').value=S.cat;
- $('#catNav').innerHTML='<a href="#shop" data-cat="all">All products</a>'+cs.map(c=>'<a href="#shop" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</a>').join('')+'<a href="#new" class="hl">New arrivals</a><a href="#app">Get the app</a>';
- $('#mcats').innerHTML=cs.map(c=>'<a href="#shop" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</a>').join('');
+ const CV='<svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+ $('#catNav').innerHTML='<a href="#shop" data-cat="all">All products</a><a href="#new" class="hl">New arrivals</a>'+cs.map(c=>'<a href="#shop" data-cat="'+esc(c.id)+'" data-mega="'+esc(c.id)+'">'+esc(c.name)+(catSubs(c.id).length?CV:'')+'</a>').join('')+'<a href="#app">Get the app</a>';
+ const open=[...document.querySelectorAll('#mcats details[open]')].map(d=>d.dataset.c);
+ $('#mcats').innerHTML=cs.map(c=>{const sb=catSubs(c.id);return sb.length?'<details data-c="'+esc(c.id)+'"'+(open.includes(c.id)?' open':'')+'><summary>'+esc(c.name)+'</summary><div class="sub"><a href="#shop" data-cat="'+esc(c.id)+'">All '+esc(c.name)+'<small>'+cnt(c.id)+'</small></a>'+sb.map(x=>'<a href="#shop" data-cat="'+esc(c.id)+'" data-sub="'+esc(x)+'">'+esc(x)+'<small>'+subCnt(c.id,x)+'</small></a>').join('')+'</div></details>':'<a href="#shop" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</a>'}).join('');
 }
 
 /* ---------- products ---------- */
@@ -760,18 +819,21 @@ function card(p){
  const c=catById()[p.cat],out=(+p.stock||0)<=0,lo=!out&&p.stock<10;
  const off=p.old>p.price?Math.round((1-p.price/p.old)*100):0;
  return '<article class="p">'+(p.isNew?'<span class="tg">NEW</span>':'')+(off?'<span class="tg s">−'+off+'%</span>':'')+
- '<div class="im"><img src="'+safeImg(p.img)+'" alt="'+esc(p.name)+'" loading="lazy"></div><div class="bd"><span class="ct">'+esc(c?c.name:'')+'</span><h3>'+esc(p.name)+'</h3><p class="ds">'+esc(p.desc)+'</p>'+
+ '<div class="im" data-pv="'+esc(p.id)+'"><img src="'+safeImg(p.img)+'" alt="'+esc(p.name)+'" loading="lazy"></div><div class="bd"><span class="ct">'+esc(p.sub||(c?c.name:''))+'</span><h3 data-pv="'+esc(p.id)+'">'+esc(p.name)+'</h3><p class="ds">'+esc(p.desc)+'</p>'+
  '<span class="st'+(out?' out':lo?' lo':'')+'">'+(out?'Out of stock':lo?'Only '+num(p.stock)+' left':'In stock')+'</span>'+
  '<div class="rw"><span class="pr">'+mvr(p.price)+(off?'<s>'+num(p.old)+'</s>':'')+'</span><button class="add" data-add="'+esc(p.id)+'" '+(out?'disabled':'')+' aria-label="Add '+esc(p.name)+' to cart">'+ico(I.plus).replace('class="i"','class="i" style="width:15px;height:15px"')+'<span>Add to cart</span></button></div></div></article>';
 }
 function drawShop(){
  const q=S.q.trim().toLowerCase(),cb=catById();
  if(S.cat!=='all'&&!cb[S.cat])S.cat='all';
- let L=PRODS.filter(p=>(S.cat==='all'||p.cat===S.cat)&&(!q||(p.name+' '+p.desc+' '+(cb[p.cat]?.name||'')).toLowerCase().includes(q)));
+ if(S.cat==='all')S.sub='';
+ let L=PRODS.filter(p=>(S.cat==='all'||p.cat===S.cat)&&(!S.sub||p.sub===S.sub)&&(!q||(p.name+' '+p.desc+' '+(p.sub||'')+' '+(cb[p.cat]?.name||'')).toLowerCase().includes(q)));
  L.sort({pop:(a,b)=>(b.pop||0)-(a.pop||0),new:(a,b)=>(b.isNew-a.isNew)||String(b.created).localeCompare(a.created),lo:(a,b)=>a.price-b.price,hi:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[S.sort]);
  $('#grid').className='grid'+(S.view==='list'?' list':'');
  $('#grid').innerHTML=L.length?L.map(card).join(''):'<div class="empty">No products match. Try another word or category.</div>';
- $('#shopTitle').textContent=(S.cat==='all'?'All products':cb[S.cat].name)+(q?' · “'+S.q.trim()+'”':'');
+ $('#shopTitle').textContent=(S.cat==='all'?'All products':cb[S.cat].name+(S.sub?' › '+S.sub:''))+(q?' · “'+S.q.trim()+'”':'');
+ const sbs=S.cat!=='all'?catSubs(S.cat):[];
+ $('#subChips').innerHTML=sbs.length?'<button type="button" data-cat="'+esc(S.cat)+'" class="'+(S.sub?'':'on')+'">All '+esc(cb[S.cat].name)+'</button>'+sbs.map(x=>'<button type="button" data-cat="'+esc(S.cat)+'" data-sub="'+esc(x)+'" class="'+(S.sub===x?'on':'')+'">'+esc(x)+'<small>'+subCnt(S.cat,x)+'</small></button>').join(''):'';
  $('#shopCount').textContent=L.length+' item'+(L.length===1?'':'s');
  $('#vGrid').classList.toggle('on',S.view==='grid');$('#vList').classList.toggle('on',S.view==='list');
  document.querySelectorAll('.cat,#catNav a[data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===S.cat));
@@ -816,7 +878,8 @@ $('#nPrev').onclick=()=>$('#newRail').scrollBy({left:-440,behavior:'smooth'});
 $('#nNext').onclick=()=>$('#newRail').scrollBy({left:440,behavior:'smooth'});
 
 document.addEventListener('click',e=>{
- const c=e.target.closest('[data-cat]');if(c){S.cat=c.dataset.cat;drawShop();closeAll();if(c.tagName==='BUTTON')$('#shop').scrollIntoView({behavior:'smooth'});return}
+ const v=e.target.closest('[data-pv]');if(v){e.preventDefault();hideMega(true);closeAll();quickView(v.dataset.pv);return}
+ const c=e.target.closest('[data-cat]');if(c){S.cat=c.dataset.cat;S.sub=c.dataset.sub||'';drawShop();closeAll();hideMega(true);if(c.tagName==='BUTTON'&&!c.closest('#subChips'))$('#shop').scrollIntoView({behavior:'smooth'});return}
  const a=e.target.closest('[data-add]');if(a){addCart(a.dataset.add);return}
  if(e.target.closest('[data-close]')){closeAll();return}
  if(e.target.closest('.mnav a'))closeAll();
@@ -854,8 +917,29 @@ const fee=()=>{if(C.type==='pickup')return 0;const s=subtotal();if(C.atoll==='Ma
 function summary(){const s=subtotal(),f=fee();
  return '<div class="sum"><h3 class="sub">Order summary</h3>'+items().map(({p,q})=>'<div class="sl"><span>'+q+' × '+esc(p.name)+'</span><span>'+num(p.price*q)+'</span></div>').join('')+
  '<hr style="border:0;border-top:1px solid var(--line);margin:8px 0"><div class="sl"><span>Subtotal</span><span>'+mvr(s)+'</span></div><div class="sl"><span>Delivery</span><span>'+(f?mvr(f):'Free')+'</span></div><div class="tot b" style="margin-top:6px"><span>Total</span><span>'+mvr(s+f)+'</span></div><p class="small" style="margin:8px 0 0">GST included in item prices.</p></div>'}
-function openCo(){if(!USER){afterLogin=openCo;openLogin('customer');toast('Please sign in to check out');return}
- if(!C.name)C.name=USER.name;if(!C.phone)C.phone=USER.phone||'';C.step=1;drawCo();$('#co').classList.add('on')}
+function quickView(id){
+ const p=prodById()[id];if(!p)return;const c=catById()[p.cat],out=(+p.stock||0)<=0,lo=!out&&p.stock<10;
+ const off=p.old>p.price?Math.round((1-p.price/p.old)*100):0;
+ const sp=Array.isArray(p.specs)?p.specs.filter(x=>Array.isArray(x)&&x[0]):[];
+ $('#amBox').innerHTML=hd('Product details','amX')+'<div class="qv"><div class="qvi"><img src="'+safeImg(p.img)+'" alt="'+esc(p.name)+'">'+(p.isNew?'<span class="tg">NEW</span>':'')+'</div><div class="qvb">'+
+  '<div class="small">'+esc(c?c.name:'')+(p.sub?' › '+esc(p.sub):'')+'</div><h2>'+esc(p.name)+'</h2>'+
+  '<div class="pr">'+mvr(p.price)+(off?'<s>'+num(p.old)+'</s> <span class="pill can">−'+off+'%</span>':'')+'</div>'+
+  '<span class="st'+(out?' out':lo?' lo':'')+'">'+(out?'Out of stock':lo?'Only '+num(p.stock)+' left':'In stock')+'</span>'+
+  '<p>'+esc(p.desc)+'</p>'+(sp.length?'<table class="specs">'+sp.map(x=>'<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>').join('')+'</table>':'')+
+  '<button class="btn b" data-add="'+esc(p.id)+'" '+(out?'disabled':'')+' style="width:100%;margin-top:14px;justify-content:center">'+ico(I.plus)+' Add to cart</button>'+
+  '<p class="small" style="margin-top:8px">Questions about this item? Call or WhatsApp '+esc(SET.phone)+'.</p></div></div>';
+ $('#am').classList.add('on');$('#amX').onclick=()=>$('#am').classList.remove('on');
+}
+function coChoice(){
+ $('#coBox').innerHTML=hd('Checkout')+'<div class="coch"><div class="cc"><h3>Log in or create an account</h3><p class="small">Check out faster, keep your delivery details and track your orders.</p><button class="btn b" id="coLogin">Log in</button><button class="btn o" id="coSignup">Create account</button></div>'+
+  '<div class="cc"><h3>Check out as a guest</h3><p class="small">No account needed. We’ll call your mobile number to confirm the order.</p><button class="btn o" id="coGuest">Continue as guest</button></div></div>';
+ $('#co').classList.add('on');$('#coX').onclick=()=>$('#co').classList.remove('on');
+ $('#coLogin').onclick=()=>{$('#co').classList.remove('on');goLogin('checkout','login')};
+ $('#coSignup').onclick=()=>{$('#co').classList.remove('on');goLogin('checkout','signup')};
+ $('#coGuest').onclick=()=>{C.guest=true;openCo()};
+}
+function openCo(){if(!USER&&!C.guest){coChoice();return}
+ if(USER){if(!C.name)C.name=USER.name;if(!C.phone)C.phone=USER.phone||''}C.step=1;drawCo();$('#co').classList.add('on')}
 const val=id=>(document.getElementById(id)?.value||'').trim();
 const hd=(t,x='coX')=>'<div class="mhd"><span class="ft" style="font-weight:800;font-size:16px">'+t+'</span><button class="ib" id="'+x+'" aria-label="Close">'+ico(I.x)+'</button></div>';
 const steps=()=>'<div class="steps">'+['1 · Delivery','2 · Payment','3 · Done'].map((t,i)=>'<span class="'+(C.step===i+1?'on':'')+'">'+t+'</span>').join('')+'</div>';
@@ -947,51 +1031,112 @@ function wirePay(){
 }
 
 /* ================= ACCOUNTS ================= */
-/* Admin sign-in uses Supabase Auth; the admin role is checked by the database (public.is_admin). */
-let USER=null,afterLogin=null;
-try{const u=JSON.parse(localStorage.getItem('nibaUser')||'null');if(u&&u.name&&u.role!=='admin'&&Date.now()-(u.since||0)<30*864e5)USER=u}catch(e){}
+/* Customers and the admin sign in with Supabase Auth (email and password, or Google).
+   The admin role is checked by the database (public.is_admin). */
+let USER=null;
 const isAdmin=()=>!!(USER&&USER.role==='admin');
-function setUser(u){USER=u;try{u?localStorage.setItem('nibaUser',JSON.stringify(u)):localStorage.removeItem('nibaUser')}catch(e){}drawAcct()}
+function setUser(u){USER=u;drawAcct()}
 function drawAcct(){
  const b=$('#acctBtn');b.classList.toggle('in',!!USER);
- $('#acctName').textContent=USER?'Hi, '+USER.name.split(' ')[0]:'Sign in';
- b.setAttribute('aria-label',USER?'Account: '+USER.name:'Sign in');
+ $('#acctName').textContent=USER?'Hi, '+USER.name.split(' ')[0]:'Log in';
+ b.setAttribute('aria-label',USER?'Account: '+USER.name:'Log in');
  const m=$('#acctMenu');
  m.innerHTML=USER?'<div class="who"><b></b><span class="small"></span></div>'+(USER.role==='admin'?'<a href="#admin">Admin dashboard</a>':'<button data-m="orders">My orders</button>')+'<button data-m="out">Sign out</button>':'';
  if(USER){m.querySelector('.who b').textContent=USER.name;m.querySelector('.who .small').textContent=USER.role==='admin'?'Administrator · '+USER.email:(USER.phone||'')+(USER.email?' · '+USER.email:'')}
- const mo=$('#mOrders');if(mo)mo.hidden=!USER||USER.role==='admin';
+ const show=(id,on)=>{const e=document.getElementById(id);if(e)e.hidden=!on};
+ show('mLogin',!USER);show('mSignup',!USER);show('mOrders',!!USER&&!isAdmin());show('mAdmin',isAdmin());show('mOut',!!USER);
 }
-function openLogin(mode){
- $('#lg').classList.add('on');setLTab(mode==='admin'?'admin':'customer');$('#ssoNote').hidden=true;
- ['le','ae'].forEach(i=>$('#'+i).textContent='');
+/* login page: #login, #signup, #forgot, #reset */
+const AUTH_MODES=['login','signup','forgot','reset'];
+const authMode=()=>{const h=location.hash.slice(1);return AUTH_MODES.includes(h)?h:''};
+const ss={get:k=>{try{return sessionStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}}};
+function goLogin(next,mode){ss.set('nibaNext',next||'');location.hash=mode||'login'}
+function afterAuth(){
+ const n=ss.get('nibaNext');ss.set('nibaNext','');ss.set('nibaOAuth','');
+ if(USER)toast('Welcome, '+USER.name.split(' ')[0]);
+ if(n==='checkout'){location.hash='shop';setTimeout(openCo,60);return}
+ location.hash=n||(isAdmin()?'admin':'top');
 }
-function setLTab(m){$('#ltC').classList.toggle('on',m==='customer');$('#ltA').classList.toggle('on',m==='admin');$('#lgCust').hidden=m!=='customer';$('#lgAdm').hidden=m!=='admin'}
-$('#ltC').onclick=()=>setLTab('customer');$('#ltA').onclick=()=>setLTab('admin');
-$('#lgX').onclick=()=>{$('#lg').classList.remove('on');afterLogin=null};
-const ssoMsg={G:'Google sign-in needs the store on its own website with a Google sign-in app registered for NIBA. It isn’t set up yet, so please use your mobile number for now.',E:'eFaas sign-in needs NIBA to be registered with the National Centre for Information Technology (NCIT) and the store on its own website. It isn’t set up yet, so please use your mobile number for now.'};
-$('#ssoG').onclick=()=>{const n=$('#ssoNote');n.textContent=ssoMsg.G;n.hidden=false};
-$('#ssoE').onclick=()=>{const n=$('#ssoNote');n.textContent=ssoMsg.E;n.hidden=false};
-function loggedIn(){$('#lg').classList.remove('on');toast('Welcome, '+USER.name.split(' ')[0]);const f=afterLogin;afterLogin=null;if(f)f()}
-$('#lgForm').onsubmit=e=>{e.preventDefault();const n=val('l_name'),p=val('l_phone'),em=val('l_email');
- if(n.length<2){$('#le').textContent='Please enter your name.';return}
- if(!/^[0-9+ ]{7,}$/.test(p)){$('#le').textContent='Please enter a valid mobile number.';return}
- if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#le').textContent='That email doesn’t look right.';return}
- setUser({id:'c'+p.replace(/\D/g,''),name:n,phone:p,email:em,role:'customer',since:Date.now()});C.name=n;C.phone=p;$('#lgForm').reset();loggedIn()};
-$('#lgAdm').onsubmit=async e=>{e.preventDefault();const em=val('a_email').toLowerCase(),pw=$('#a_pass').value,btn=$('#lgAdm button');
- if(!sb){$('#ae').textContent='The shop database isn’t connected yet.';return}
- if(!em||!pw){$('#ae').textContent='Please enter your email and password.';return}
- btn.disabled=true;$('#ae').textContent='';
+function drawAuth(mode){
+ const T={login:['Log in','Welcome back. Log in to check out faster and track your orders.'],signup:['Create your account','Save your delivery details and see all your orders in one place.'],forgot:['Forgot your password?','Enter your account email and we’ll send you a link to set a new password.'],reset:['Set a new password','Choose a new password for your NIBA account.']}[mode];
+ $('#auT').textContent=T[0];$('#auS').textContent=T[1];$('#auE').textContent='';$('#auOk').hidden=true;
+ $('#auG').hidden=!(mode==='login'||mode==='signup');$('#gNote').hidden=true;
+ $('#gBtn span').textContent=mode==='signup'?'Sign up with Google':'Continue with Google';
+ $('#auF').dataset.mode=mode;
+ $('#auF').innerHTML={
+  login:'<label class="full">Email<input id="u_email" type="email" autocomplete="email" placeholder="you@email.com"></label><label class="full">Password<input id="u_pass" type="password" autocomplete="current-password" placeholder="Your password"></label><div class="full arow"><a href="#forgot">Forgot password?</a></div><button class="btn b full" id="auBtn">Log in</button>',
+  signup:'<label class="full">Full name<input id="u_name" autocomplete="name" placeholder="Your name"></label><label class="full">Mobile number<input id="u_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="7xx xxxx"></label><label class="full">Email<input id="u_email" type="email" autocomplete="email" placeholder="you@email.com"></label><label class="full">Password<input id="u_pass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="btn b full" id="auBtn">Create account</button>',
+  forgot:'<label class="full">Email<input id="u_email" type="email" autocomplete="email" placeholder="you@email.com"></label><button class="btn b full" id="auBtn">Send reset link</button>',
+  reset:'<label class="full">New password<input id="u_pass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label><label class="full">Confirm new password<input id="u_pass2" type="password" autocomplete="new-password"></label><button class="btn b full" id="auBtn">Save new password</button>'}[mode];
+ $('#auL').innerHTML={login:'New to NIBA? <a href="#signup">Create an account</a>',signup:'Already have an account? <a href="#login">Log in</a>',forgot:'Remembered it? <a href="#login">Back to log in</a>',reset:''}[mode];
+ $('#auGuest').hidden=!(ss.get('nibaNext')==='checkout'&&(mode==='login'||mode==='signup'));
+}
+const authErr=m=>{$('#auE').textContent=m};
+const authOk=m=>{$('#auF').innerHTML='';const o=$('#auOk');o.textContent=m;o.hidden=false};
+const mailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+$('#auF').onsubmit=async e=>{e.preventDefault();const mode=e.target.dataset.mode,btn=$('#auBtn');authErr('');
+ if(!sb){authErr('The shop database isn’t connected right now. Please try again later.');return}
+ const em=val('u_email').toLowerCase(),pw=($('#u_pass')||{}).value||'';
+ if(btn)btn.disabled=true;
  try{
-  const r=await sb.auth.signInWithPassword({email:em,password:pw});
-  if(r.error){$('#ae').textContent=/confirm/i.test(r.error.message)?'Please confirm this email first.':'Wrong email or password.';$('#a_pass').value='';return}
-  if(!await adminOk()){await sb.auth.signOut();$('#ae').textContent='This account isn’t an admin.';$('#a_pass').value='';return}
-  becomeAdmin(r.data.user.email);$('#lgAdm').reset();$('#lg').classList.remove('on');toast('Signed in as admin');location.hash='admin';route();
- }catch(x){$('#ae').textContent='Couldn’t sign in. Check your connection and try again.'}
- finally{btn.disabled=false}};
+  if(mode==='login'){
+   if(!mailOk(em)||!pw)return authErr('Please enter your email and password.');
+   const r=await sb.auth.signInWithPassword({email:em,password:pw});
+   if(r.error)return authErr(/confirm/i.test(r.error.message)?'Please confirm your email first. Open the link we sent to your inbox.':'Wrong email or password.');
+   await applySession(r.data.session);afterAuth();
+  }else if(mode==='signup'){
+   const nm=val('u_name'),ph=val('u_phone');
+   if(nm.length<2)return authErr('Please enter your name.');
+   if(!/^[0-9+ ]{7,}$/.test(ph))return authErr('Please enter a valid mobile number.');
+   if(!mailOk(em))return authErr('Please enter a valid email.');
+   if(pw.length<8)return authErr('Use at least 8 characters for your password.');
+   const r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm,phone:ph},emailRedirectTo:location.origin+'/'}});
+   if(r.error)return authErr(/registered|exists/i.test(r.error.message)?'An account with this email already exists. Please log in.':r.error.message);
+   if(r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length)return authErr('An account with this email already exists. Please log in.');
+   if(r.data.session){await applySession(r.data.session);afterAuth()}
+   else authOk('Almost done! We sent a confirmation link to '+em+'. Open it to activate your account, then log in.');
+  }else if(mode==='forgot'){
+   if(!mailOk(em))return authErr('Please enter your email.');
+   const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});
+   if(r.error)return authErr(/rate|seconds|too many/i.test(r.error.message)?'Too many requests. Please wait a minute and try again.':r.error.message);
+   authOk('If there’s an account for '+em+', a reset link is on its way. Check your inbox and spam folder.');
+  }else if(mode==='reset'){
+   const g=await sb.auth.getSession();if(!g.data.session)return authErr('This reset link has expired. Please ask for a new one.');
+   if(pw.length<8)return authErr('Use at least 8 characters for your password.');
+   if(pw!==val('u_pass2'))return authErr('The two passwords don’t match.');
+   const r=await sb.auth.updateUser({password:pw});if(r.error)return authErr(r.error.message);
+   toast('Password updated');await applySession(g.data.session);location.hash=isAdmin()?'admin':'top';
+  }
+ }catch(x){authErr('Something went wrong. Check your connection and try again.')}
+ finally{if(btn&&btn.isConnected)btn.disabled=false}
+};
+$('#gBtn').onclick=async()=>{const n=$('#gNote');n.hidden=true;
+ const no=m=>{n.textContent=m;n.hidden=false};
+ if(!sb)return no('The shop database isn’t connected right now. Please try again later.');
+ let on=false;try{const cfg=window.NIBA_SUPABASE,r=await fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.key}});on=!!((await r.json()).external||{}).google}catch(e){}
+ if(!on)return no('Google sign-in is being set up and will be ready soon. Please use your email for now.');
+ ss.set('nibaOAuth','1');
+ const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});
+ if(r.error){ss.set('nibaOAuth','');no('Couldn’t open Google sign-in: '+r.error.message)}
+};
+$('#auGuestBtn').onclick=()=>{ss.set('nibaNext','');C.guest=true;location.hash='shop';setTimeout(openCo,60)};
 async function adminOk(){try{const a=await sb.rpc('is_admin');return a.data===true}catch(e){return false}}
-function becomeAdmin(email){if(!isAdmin())setUser({id:'admin',name:'NIBA Admin',email,role:'admin',since:Date.now()});watchOrders(true)}
-function signOut(){if(sb&&isAdmin())sb.auth.signOut().catch(()=>{});watchOrders(false);setUser(null);$('#acctMenu').hidden=true;C.name='';C.phone='';if(location.hash==='#admin')location.hash='top';toast('Signed out')}
-$('#acctBtn').onclick=e=>{e.stopPropagation();if(!USER){openLogin('customer');return}const m=$('#acctMenu');m.hidden=!m.hidden};
+async function applySession(session){
+ if(!session){if(USER){watchOrders(false);setUser(null);if(location.hash==='#admin')location.hash='top'}return}
+ const u=session.user,m=u.user_metadata||{},admin=await adminOk();
+ setUser({id:u.id,name:m.name||m.full_name||(u.email||'Customer').split('@')[0],phone:m.phone||'',email:u.email||'',role:admin?'admin':'customer'});
+ watchOrders(admin);
+ if(location.hash==='#admin')route();
+}
+async function authChanged(ev,session){
+ if(ev==='TOKEN_REFRESHED'&&USER)return;
+ await applySession(session);
+ if(ev==='PASSWORD_RECOVERY'){location.hash='reset';return}
+ const m=authMode();
+ if(session&&((m&&m!=='reset')||ss.get('nibaOAuth')))afterAuth();
+}
+function signOut(){if(sb)sb.auth.signOut().catch(()=>{});watchOrders(false);setUser(null);$('#acctMenu').hidden=true;C.name='';C.phone='';C.guest=false;if(location.hash==='#admin')location.hash='top';toast('Signed out')}
+$('#acctBtn').onclick=e=>{e.stopPropagation();if(!USER){goLogin('');return}const m=$('#acctMenu');m.hidden=!m.hidden};
 document.addEventListener('click',e=>{if(!e.target.closest('.acw'))$('#acctMenu').hidden=true});
 $('#acctMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');$('#acctMenu').hidden=true;if(!b)return;if(b.dataset.m==='out')signOut();else myOrders()});
 async function myOrders(){
@@ -1005,7 +1150,12 @@ async function myOrders(){
 let A={tab:'dash',pq:'',oq:'',ost:'all'};
 const ST={new:['New','new'],confirmed:['Confirmed','conf'],shipped:['Shipped','ship'],delivered:['Delivered','del'],cancelled:['Cancelled','can']};
 const TABS=[['dash','Dashboard'],['orders','Orders'],['products','Products'],['cats','Categories'],['ads','Ads'],['settings','Settings']];
-function route(){const adm=location.hash==='#admin';if(adm&&!isAdmin()){openLogin('admin');history.replaceState(null,'',location.pathname+location.search+'#top');document.body.classList.remove('adm');return}document.body.classList.toggle('adm',adm);if(adm){window.scrollTo(0,0);drawAdmin()}}
+function route(){
+ const mode=authMode();document.body.classList.toggle('authp',!!mode);
+ if(mode){closeAll();hideMega(true);$('#am').classList.remove('on');$('#co').classList.remove('on');document.body.classList.remove('adm');drawAuth(mode);window.scrollTo(0,0);return}
+ const adm=location.hash==='#admin';
+ if(adm&&!isAdmin()){document.body.classList.remove('adm');goLogin('#admin');return}
+ document.body.classList.toggle('adm',adm);if(adm){window.scrollTo(0,0);drawAdmin()}}
 addEventListener('hashchange',route);
 function adStatus(){$('#aStatus').textContent=live?'Live · changes show to every shopper':'Offline preview · changes can’t be saved here'}
 function drawAdmin(){
@@ -1082,9 +1232,10 @@ function viewOrder(id){
 function aProducts(p){
  const q=A.pq.toLowerCase(),cb=catById();
  const L=PRODS.filter(x=>!q||(x.name+' '+(cb[x.cat]?.name||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
- p.innerHTML='<div class="atool"><button class="btn b sm" id="padd">'+ico(I.plus)+'Add product</button><label class="srch">'+ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')+'<input id="pq" type="search" placeholder="Search products" value="'+esc(A.pq)+'"></label><span class="small">'+L.length+' products</span></div>'+
+ p.innerHTML='<div class="atool"><button class="btn b sm" id="padd">'+ico(I.plus)+'Add product</button><button class="btn o sm" id="psamp" title="Adds the built-in sample products and subcategories that aren’t in the database yet">Add sample products</button><label class="srch">'+ico('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')+'<input id="pq" type="search" placeholder="Search products" value="'+esc(A.pq)+'"></label><span class="small">'+L.length+' products</span></div>'+
  (L.length?'<div class="tw"><table class="t stack"><thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Tags</th><th></th></tr></thead><tbody>'+L.map(x=>'<tr><td><img src="'+safeImg(x.img)+'" alt=""></td><td><b>'+esc(x.name)+'</b></td><td>'+esc(cb[x.cat]?.name||'—')+'</td><td>'+mvr(x.price)+(x.old>x.price?'<div class="small"><s>'+num(x.old)+'</s></div>':'')+'</td><td style="color:'+(x.stock<=0?'var(--bad)':x.stock<10?'var(--warn)':'inherit')+'">'+num(x.stock)+'</td><td>'+(x.isNew?'<span class="pill new">New</span>':'')+'</td><td><div class="acts"><button data-pe="'+esc(x.id)+'" aria-label="Edit">'+ico(I.edit)+'</button><button class="dl" data-pd="'+esc(x.id)+'" aria-label="Delete">'+ico(I.del)+'</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No products. Add your first one.</div>');
  $('#padd').onclick=()=>editProd(null);
+ $('#psamp').onclick=loadSamples;
  $('#pq').oninput=e=>{A.pq=e.target.value;const pos=e.target.selectionStart;aProducts(p);const n=$('#pq');n.focus();n.setSelectionRange(pos,pos)};
  p.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>editProd(b.dataset.pe));
  p.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const x=prodById()[b.dataset.pd];confirmDel(x?x.name:'this product',()=>write(db&&db.doc('products/'+b.dataset.pd).delete(),'Product deleted'))});
@@ -1106,22 +1257,46 @@ function editProd(id){
  $('#amBox').innerHTML=hd(x?'Edit product':'Add product','amX')+'<form id="pf" class="f" style="padding:18px" novalidate>'+
  '<label class="full">Name<input id="e_name" value="'+esc(x?.name)+'" placeholder="e.g. Black square rain shower set"></label>'+
  '<label>Category<select id="e_cat">'+cs.map(c=>'<option value="'+esc(c.id)+'"'+(x?.cat===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'+
+ '<label>Subcategory<input id="e_sub" list="subList" value="'+esc(x?.sub||'')+'" placeholder="e.g. Rain shower sets"><datalist id="subList"></datalist></label>'+
  '<label>Stock<input id="e_stock" type="number" min="0" inputmode="numeric" value="'+esc(x?x.stock:10)+'"></label>'+
  '<label>Price (MVR)<input id="e_price" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(x?.price??'')+'"></label>'+
  '<label>Old price, for a sale (optional)<input id="e_old" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(x?.old||'')+'"></label>'+
  '<label class="full">Description<textarea id="e_desc">'+esc(x?.desc)+'</textarea></label>'+
+ '<label class="full">Specifications (one per line, like “Finish: Matte black”)<textarea id="e_specs" style="height:120px" placeholder="Finish: Matte black&#10;Size: 250 × 250 mm&#10;Warranty: 1 year">'+esc((Array.isArray(x?.specs)?x.specs:[]).map(r=>r[0]+': '+r[1]).join('\n'))+'</textarea></label>'+
  '<label class="chk full"><input type="checkbox" id="e_new" '+(x?.isNew?'checked':'')+'> Show in New arrivals</label>'+
  imgPicker(st.img)+
  '<div class="err full" id="pe"></div><div class="full" style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn o" id="pc">Cancel</button><button class="btn b" id="ps">'+(x?'Save changes':'Add product')+'</button></div></form>';
  $('#am').classList.add('on');$('#amX').onclick=$('#pc').onclick=()=>$('#am').classList.remove('on');
  wireImg(st);
+ const subList=()=>{$('#subList').innerHTML=catSubs(val('e_cat')).map(x=>'<option value="'+esc(x)+'">').join('')};subList();$('#e_cat').onchange=subList;
  $('#pf').onsubmit=async e=>{e.preventDefault();
-  const d={name:val('e_name'),cat:val('e_cat'),price:+val('e_price'),old:+val('e_old')||0,stock:Math.max(0,Math.round(+val('e_stock')||0)),desc:val('e_desc'),isNew:$('#e_new').checked,img:st.img};
+  const specs=$('#e_specs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf(':');return k>0?[l.slice(0,k).trim(),l.slice(k+1).trim()]:['',l]}).filter(r=>r[0]||r[1]);
+  const d={name:val('e_name'),cat:val('e_cat'),sub:val('e_sub'),price:+val('e_price'),old:+val('e_old')||0,stock:Math.max(0,Math.round(+val('e_stock')||0)),desc:val('e_desc'),specs,isNew:$('#e_new').checked,img:st.img};
   if(!d.name||!(d.price>0)){$('#pe').textContent='Name and a price above 0 are needed.';return}
   const nid=x?x.id:'p'+uid();
   if(x)Object.assign(d,{pop:x.pop||0,created:x.created||today()});else Object.assign(d,{pop:0,created:today()});
   if(await write(db&&db.doc('products/'+nid).set(d),x?'Product saved':'Product added'))$('#am').classList.remove('on');
  };
+}
+/* copies built-in sample categories and products that the database doesn't have yet;
+   existing products only get a subcategory and specs if they have none */
+async function loadSamples(){
+ if(!db||!live){toast('The shop database isn’t connected');return}
+ const cb=catById(),pb=prodById(),newP=DEF_PRODS.filter(p=>!pb[p.id]).length;
+ if(!confirm('Add '+newP+' sample products and fill in missing subcategories and specifications? Your own products and prices are not changed.'))return;
+ const b=$('#psamp');if(b){b.disabled=true;b.textContent='Adding…'}
+ let np=0,nc=0,nu=0;
+ try{
+  for(const c of DEF_CATS){const {id,...d}=c,cur=cb[id];
+   if(!cur){await db.doc('categories/'+id).set(d);nc++}
+   else if(!Array.isArray(cur.subs)||!cur.subs.length){await db.doc('categories/'+id).update({subs:d.subs});nu++}}
+  for(const p of DEF_PRODS){const {id,...d}=p,cur=pb[id];
+   if(!cur){await db.doc('products/'+id).set(d);np++;continue}
+   const patch={};if(!cur.sub&&d.sub)patch.sub=d.sub;if(!Array.isArray(cur.specs)&&d.specs)patch.specs=d.specs;
+   if(Object.keys(patch).length){await db.doc('products/'+id).update(patch);nu++}}
+  toast('Added '+np+' products'+(nc?' and '+nc+' categories':'')+(nu?', updated '+nu:''));
+ }catch(e){toast('Couldn’t add samples: '+(e&&e.message||'try again'))}
+ finally{if(b&&b.isConnected){b.disabled=false;b.textContent='Add sample products'}}
 }
 /* categories */
 function aCats(p){
@@ -1136,10 +1311,11 @@ function editCat(id){
  const c=id?catById()[id]:null,st={img:c?c.img:'img/c_fitting.jpg'};
  $('#amBox').innerHTML=hd(c?'Edit category':'Add category','amX')+'<form id="cf" class="f" style="padding:18px" novalidate>'+
  '<label class="full">Name<input id="k_name" value="'+esc(c?.name)+'"></label><label class="full">Short description<input id="k_desc" value="'+esc(c?.desc)+'"></label>'+
- '<label>Order on page<input id="k_order" type="number" inputmode="numeric" value="'+esc(c?c.order:CATS.length)+'"></label><span></span>'+imgPicker(st.img)+
+ '<label>Order on page<input id="k_order" type="number" inputmode="numeric" value="'+esc(c?c.order:CATS.length)+'"></label><span></span>'+
+ '<label class="full">Subcategories (one per line)<textarea id="k_subs" style="height:110px" placeholder="Rain shower sets&#10;Shower mixers">'+esc((Array.isArray(c?.subs)?c.subs:[]).join('\n'))+'</textarea></label>'+imgPicker(st.img)+
  '<div class="err full" id="ce"></div><div class="full" style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn o" id="cc">Cancel</button><button class="btn b">'+(c?'Save changes':'Add category')+'</button></div></form>';
  $('#am').classList.add('on');$('#amX').onclick=$('#cc').onclick=()=>$('#am').classList.remove('on');wireImg(st);
- $('#cf').onsubmit=async e=>{e.preventDefault();const d={name:val('k_name'),desc:val('k_desc'),order:+val('k_order')||0,img:st.img};
+ $('#cf').onsubmit=async e=>{e.preventDefault();const d={name:val('k_name'),desc:val('k_desc'),order:+val('k_order')||0,img:st.img,subs:$('#k_subs').value.split('\n').map(l=>l.trim()).filter(Boolean)};
   if(!d.name){$('#ce').textContent='Name is needed.';return}
   if(await write(db&&db.doc('categories/'+(c?c.id:'c'+uid())).set(d),c?'Category saved':'Category added'))$('#am').classList.remove('on')};
 }
@@ -1236,7 +1412,6 @@ async function write(promise,msg){
 /* Each table holds rows of {id, data}. This small layer gives the store the same
    doc().set/update/delete and collection().onSnapshot calls it was written with. */
 const rows=s=>(s.docs||[]).map(d=>({id:d.id,...d.data()}));
-const BOOT_ADMIN=location.hash==='#admin';
 const RELOADS=[];
 function sbDb(){
  const split=p=>{const i=p.indexOf('/');return [p.slice(0,i),p.slice(i+1)]};
@@ -1262,7 +1437,7 @@ function watchOrders(on){
 async function connect(){
  const cfg=window.NIBA_SUPABASE||{};
  if(!cfg.url||!cfg.key){adStatus();return}
- try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=createClient(cfg.url,cfg.key)}
+ try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=createClient(cfg.url,cfg.key,{auth:{flowType:'implicit',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
  catch(e){console.error('Supabase did not load',e);adStatus();return}
  db=sbDb();
  assets={upload:async blob=>{
@@ -1274,14 +1449,7 @@ async function connect(){
  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='shop');if(d){SET={...DEF_SET,...d.data()};drawInfo();if($('#co').classList.contains('on')&&C.step===2)drawCo()}});
  db.collection('ads').onSnapshot(s=>{ADS={...SAMPLE_ADS,...Object.fromEntries(rows(s).map(a=>[a.id,a]))};drawAds();if(document.body.classList.contains('adm')&&A.tab==='ads'&&!$('#am').classList.contains('on'))drawAdmin()});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')RELOADS.forEach(f=>f())});
- let first=true;
- sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{
-  const boot=first;first=false;
-  if(!session){if(isAdmin()){watchOrders(false);setUser(null);if(location.hash==='#admin')location.hash='top'}return}
-  if(ev==='TOKEN_REFRESHED'&&isAdmin())return;
-  if(await adminOk()){becomeAdmin(session.user.email);if(boot&&BOOT_ADMIN){$('#lg').classList.remove('on');location.hash='admin'}}
-  else if(isAdmin()){watchOrders(false);setUser(null)}
- },0)});
+ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>authChanged(ev,session),0)});
 }
 
 $('#yr').textContent=new Date().getFullYear();
@@ -1304,7 +1472,8 @@ function getApp(os){
  $('#gaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL);toast('Link copied')}catch(e){$('#gaBox').querySelector('.urlbox input').select();toast('Select the link and copy it')}};
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-getapp]');if(g)getApp(g.dataset.getapp||'')});
-$('#mOrders').onclick=()=>{closeAll();myOrders()};
+$('#mOrders').onclick=e=>{e.preventDefault();closeAll();myOrders()};
+$('#mOut').onclick=e=>{e.preventDefault();closeAll();signOut()};
 paintTheme();drawAcct();drawStore();route();connect();
 }
 </script>
